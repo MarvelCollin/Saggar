@@ -35,15 +35,16 @@ add_action('wp_enqueue_scripts', function () {
 }, 20);
 
 add_action('wp_head', function () {
-    printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/eb-garamond-roman.woff2')));
+    printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/gloock.woff2')));
+    printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/inter.woff2')));
     if (is_front_page()) {
-        printf('<link rel="preload" as="image" href="%s" imagesrcset="%s 720w, %s 1125w" imagesizes="(min-width: 900px) 50vw, 100vw" fetchpriority="high">' . "\n",
-            esc_url(saggar_media('gladstone-bottle-kiln', 1400)),
-            esc_url(saggar_media('gladstone-bottle-kiln', 720)),
-            esc_url(saggar_media('gladstone-bottle-kiln', 1400))
+        printf('<link rel="preload" as="image" href="%s" imagesrcset="%s 720w, %s 1400w" imagesizes="100vw" fetchpriority="high">' . "\n",
+            esc_url(saggar_media('albion-works-kilns', 1400)),
+            esc_url(saggar_media('albion-works-kilns', 720)),
+            esc_url(saggar_media('albion-works-kilns', 1400))
         );
     }
-    echo '<meta name="theme-color" content="#3b1610">' . "\n";
+    echo '<meta name="theme-color" content="#2e0f06">' . "\n";
     echo '<script>document.documentElement.classList.add("js")</script>' . "\n";
 }, 1);
 

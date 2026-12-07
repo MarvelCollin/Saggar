@@ -176,7 +176,7 @@ function saggar_credits_html(bool $all = true): string
     $items = [];
     foreach ($credits as $credit) {
         $file = (string) $credit['file'];
-        if (!$all && !str_contains($file, 'albion') && !(is_product() && (str_contains($file, 'gladstone') || str_contains($file, 'saggars-stack')))) {
+        if (!$all && !(is_product() && (str_contains($file, 'gladstone') || str_contains($file, 'saggars-stack')))) {
             continue;
         }
         $creator = preg_replace('/^Photograph by\s+/i', '', (string) ($credit['creator'] ?? ''));
@@ -190,5 +190,5 @@ function saggar_credits_html(bool $all = true): string
             esc_html($credit['license'])
         );
     }
-    return 'Pictures via Wikimedia Commons: ' . implode('; ', $items) . '.';
+    return $items ? 'Pictures via Wikimedia Commons: ' . implode('; ', $items) . '.' : '';
 }

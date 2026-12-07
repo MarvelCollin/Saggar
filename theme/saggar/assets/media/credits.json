@@ -72,30 +72,6 @@
     "saved": "2026-12-07T16:24:34.888Z"
   },
   {
-    "file": "theme/saggar/assets/media/enson-works-kilns.jpg",
-    "media": "image",
-    "ref": "commons:134358843",
-    "title": "Bottle Kilns at the Enson works in Short Street, Longton - geograph.org.uk - 5110787",
-    "creator": "Brian Deegan",
-    "creatorUrl": null,
-    "date": "2006-12-17",
-    "license": "CC BY-SA 2.0",
-    "licenseCode": "by-sa",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "creditRequired": true,
-    "page": "https://commons.wikimedia.org/wiki/File:Bottle_Kilns_at_the_Enson_works_in_Short_Street,_Longton_-_geograph.org.uk_-_5110787.jpg",
-    "via": "Wikimedia Commons",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Bottle_Kilns_at_the_Enson_works_in_Short_Street%2C_Longton_-_geograph.org.uk_-_5110787.jpg",
-    "width": 1125,
-    "height": 1500,
-    "bytes": 1064908,
-    "credit": "\"Bottle Kilns at the Enson works in Short Street, Longton - geograph.org.uk - 5110787\" by Brian Deegan, CC BY-SA 2.0, via Wikimedia Commons",
-    "notes": [
-      "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
-    ],
-    "saved": "2026-12-07T16:24:35.946Z"
-  },
-  {
     "file": "theme/saggar/assets/media/ming-celadon-bowl.jpg",
     "media": "image",
     "ref": "commons:99689443",
@@ -116,28 +92,6 @@
     "credit": "\"Ming Celadon Bowl, Tibet\" by Gary Todd, CC0, via Wikimedia Commons",
     "notes": [],
     "saved": "2026-12-07T16:24:55.590Z"
-  },
-  {
-    "file": "theme/saggar/assets/media/british-museum-saggar.jpg",
-    "media": "image",
-    "ref": "commons:177515791",
-    "title": "Stoneware saggar from a kiln, British Museum",
-    "creator": "14GTR",
-    "creatorUrl": null,
-    "date": "2025-08-21",
-    "license": "CC0",
-    "licenseCode": "cc0",
-    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "creditRequired": false,
-    "page": "https://commons.wikimedia.org/wiki/File:Stoneware_saggar_from_a_kiln,_British_Museum.jpg",
-    "via": "Wikimedia Commons",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Stoneware_saggar_from_a_kiln%2C_British_Museum.jpg/1920px-Stoneware_saggar_from_a_kiln%2C_British_Museum.jpg",
-    "width": 1920,
-    "height": 1467,
-    "bytes": 536799,
-    "credit": "\"Stoneware saggar from a kiln, British Museum\" by 14GTR, CC0, via Wikimedia Commons",
-    "notes": [],
-    "saved": "2026-12-07T16:24:56.261Z"
   },
   {
     "file": "theme/saggar/assets/media/wheel-pitcher.webm",

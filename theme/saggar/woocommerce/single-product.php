@@ -13,7 +13,7 @@ while (have_posts()) :
     <main id="main" class="split split--page">
         <div class="split__read">
             <article class="sheet product" aria-labelledby="product-title">
-                <?php woocommerce_breadcrumb(); ?>
+                <div data-rise><?php woocommerce_breadcrumb(); ?></div>
                 <?php wc_print_notices(); ?>
                 <div class="product__head" data-rise>
                     <h1 id="product-title"><?php the_title(); ?></h1>
@@ -36,16 +36,29 @@ while (have_posts()) :
                         <li><span>Delivery</span><span>UK £6.50, free over £120</span></li>
                     </ul>
                     <div class="product__pair">
-                        <figure>
+                        <figure data-rise>
                             <?php echo saggar_picture('gladstone-bottle-kiln', 'A brick bottle kiln at the Gladstone works in Longton', ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
                             <figcaption>A bottle kiln at the Gladstone works, Longton, where the town fired its ware for two centuries.</figcaption>
                         </figure>
-                        <figure>
+                        <figure data-rise>
                             <?php echo saggar_picture('saggars-stack', 'Fireclay saggars stacked at the Gladstone Pottery Museum', ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
                             <figcaption>Saggars, the fireclay boxes the studio is named after.</figcaption>
                         </figure>
                     </div>
                 </div>
+                <?php if ($item) : ?>
+                    <div class="product__others" data-rise>
+                        <p class="label">(Same shape, other glazes)</p>
+                        <ul class="others" role="list">
+                            <?php foreach (SAGGAR_GLAZES as $other => $info) :
+                                if ($other === $glaze || empty($item['images'][$other]['large'])) {
+                                    continue;
+                                } ?>
+                                <li data-rise><a href="<?php echo esc_url(add_query_arg('attribute_pa_glaze', $other, $item['url'])); ?>"><img src="<?php echo esc_url($item['images'][$other]['large']); ?>" width="800" height="800" alt="" loading="lazy" decoding="async"><span><?php echo esc_html($info['name']); ?></span></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
             </article>
         </div>
         <div class="split__stage">

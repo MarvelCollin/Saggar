@@ -10,7 +10,6 @@
     shape: null,
   };
 
-  const stagePot = stage ? stage.querySelector(".pot--stage") : null;
   const caption = stage ? stage.querySelector('[data-live="caption"]') : null;
 
   function swapImage(img) {
@@ -38,10 +37,12 @@
     const style = data.glazes[glaze].style;
     document.querySelectorAll(".pot--live").forEach((svg) => svg.setAttribute("style", style));
     if (stage) stage.dataset.glaze = glaze;
-    if (stagePot && !reduced) {
-      stagePot.classList.remove("is-turning");
-      void stagePot.getBoundingClientRect();
-      stagePot.classList.add("is-turning");
+    if (!reduced) {
+      document.querySelectorAll(".card .pot--live").forEach((svg) => {
+        svg.classList.remove("is-turning");
+        void svg.getBoundingClientRect();
+        svg.classList.add("is-turning");
+      });
     }
   }
 
@@ -65,38 +66,36 @@
     });
   }
 
-  function writePick() {
-    const pick = document.querySelector(".pick");
-    if (!pick || !data) return;
-    const plate = data.products["dinner-plate"];
+  function writeCards() {
+    const rail = document.querySelector("[data-rail]");
+    if (!rail || !data) return;
     const glaze = data.glazes[state.glaze];
-    if (!plate) return;
-    const title = pick.querySelector('[data-live="title"]');
-    const about = pick.querySelector('[data-live="about"]');
-    const cells = pick.querySelector('[data-live="cells"]');
-    if (title) title.textContent = `Dinner plate in ${glaze.name}`;
-    if (about) about.textContent = `${glaze.about} ${plate.short}`;
-    if (cells) {
-      cells.querySelectorAll(".cell").forEach((cell) => {
-        const row = (plate.glazes[state.glaze] || {})[cell.dataset.size];
-        if (!row) return;
-        cell.href = row.add;
-        cell.querySelector(".cell__main").textContent = `${plate.sizes[cell.dataset.size]}, ${money(row.price)}`;
-        cell.querySelector(".cell__note").textContent = row.stock > 0 ? `${row.stock} left · add to basket` : "sold out in this firing";
-      });
-    }
+    rail.querySelectorAll("[data-product]").forEach((card) => {
+      const product = data.products[card.dataset.product];
+      if (!product) return;
+      const rows = Object.values(product.glazes[state.glaze] || {});
+      const left = rows.reduce((sum, row) => sum + row.stock, 0);
+      const link = card.querySelector(".card__link");
+      const note = card.querySelector('[data-live="note"]');
+      const svg = card.querySelector(".pot--live");
+      const url = new URL(product.url, location.href);
+      url.searchParams.set("attribute_pa_glaze", state.glaze);
+      if (link) link.href = url.toString();
+      if (note) note.textContent = `${Object.values(product.sizes).join(" or ")} · ${left > 0 ? `${left} left in ${lower(glaze.name)}` : `sold out in ${lower(glaze.name)}`}`;
+      if (svg) svg.setAttribute("aria-label", `Drawing of the ${lower(product.name)} in ${lower(glaze.name)}`);
+    });
   }
 
   function chooseGlaze(glaze) {
     state.glaze = glaze;
     paint(glaze);
-    writePick();
+    writeCards();
     writeCaption();
   }
 
   document.querySelectorAll("[data-tiles]").forEach((group) => {
     const form = group.closest(".variations_form");
-    const live = group.closest(".pick") || form;
+    const live = group.closest(".collection") || form;
     if (!live) return;
     group.setAttribute("role", "group");
     group.querySelectorAll(".tile").forEach((tile) => {
@@ -145,84 +144,22 @@
   menuLinks.forEach((link) => {
     const show = () => {
       const stageImg = stage ? stage.querySelector("img[data-live-img]") : null;
-      if (stageImg) {
-        if (stageImg.dataset.slug === link.dataset.shape) return;
-        state.shape = link.dataset.shape;
-        stageImg.dataset.slug = state.shape;
-        swapImage(stageImg);
-        writeCaption();
-        return;
-      }
-      if (!stagePot) return;
-      const source = link.querySelector(".pot__body");
-      const target = stagePot.querySelector(".pot__body");
-      if (!source || !target || state.shape === link.dataset.shape) return;
+      if (!stageImg || stageImg.dataset.slug === link.dataset.shape) return;
       state.shape = link.dataset.shape;
-      target.innerHTML = source.innerHTML;
-      stagePot.setAttribute("aria-label", `Drawing of the ${lower(productName(state.shape))} in ${lower(data ? data.glazes[state.glaze].name : state.glaze)}`);
-      showLayer("pot");
+      stageImg.dataset.slug = state.shape;
+      swapImage(stageImg);
       writeCaption();
-      if (!reduced) {
-        stagePot.classList.remove("is-turning");
-        void stagePot.getBoundingClientRect();
-        stagePot.classList.add("is-turning");
-      }
     };
     link.addEventListener("mouseenter", show);
     link.addEventListener("focus", show);
   });
 
-  function showLayer(name) {
-    if (!stage) return;
-    stage.querySelectorAll("[data-layer]").forEach((layer) => layer.classList.toggle("is-on", layer.dataset.layer === name));
-    current = name;
-  }
-
-  let current = "kiln";
-  const scenes = document.querySelectorAll("[data-scene]");
-  if (stage && scenes.length && "IntersectionObserver" in window) {
-    const watch = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) showLayer(entry.target.dataset.scene);
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px" }
-    );
-    scenes.forEach((scene) => watch.observe(scene));
-  }
-
-  const photos = stage ? Array.from(stage.querySelectorAll(".stage__layer--photo .stage__img")) : [];
-  if (photos.length > 1 && !reduced) {
-    let index = 0;
-    let timer = null;
-    const step = () => {
-      if (current !== "kiln") return;
-      photos[index].classList.remove("is-on");
-      index = (index + 1) % photos.length;
-      photos[index].classList.add("is-on");
-    };
-    const start = () => {
-      if (!timer) timer = window.setInterval(step, 6000);
-    };
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = null;
-    };
-    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-    start();
-  }
-
   if (!reduced && "IntersectionObserver" in window) {
     document.documentElement.classList.add("rise-ready");
-    const risers = document.querySelectorAll("[data-rise], .menu__row");
+    const risers = document.querySelectorAll("[data-rise]");
     risers.forEach((el) => {
-      if (el.matches("[data-rise]")) {
-        Array.from(el.children).forEach((child, i) => child.style.setProperty("--d", `${i * 80}ms`));
-      } else {
-        const index = Array.from(el.parentElement.children).indexOf(el);
-        el.style.setProperty("--d", `${Math.min(index, 8) * 70}ms`);
-      }
+      const siblings = Array.from(el.parentElement.children).filter((child) => child.matches("[data-rise]"));
+      el.style.setProperty("--d", `${Math.min(siblings.indexOf(el), 6) * 90}ms`);
     });
     const rise = new IntersectionObserver(
       (entries) => {
@@ -255,6 +192,49 @@
     });
     play.observe(video);
   });
+
+  const rail = document.querySelector("[data-rail]");
+  document.querySelectorAll("[data-scroll]").forEach((button) => {
+    if (!rail) return;
+    button.addEventListener("click", () => {
+      const card = rail.querySelector(".card");
+      const step = card ? card.getBoundingClientRect().width + 24 : rail.clientWidth * 0.8;
+      rail.scrollBy({ left: Number(button.dataset.scroll) * step, behavior: reduced ? "auto" : "smooth" });
+    });
+  });
+
+  document.querySelectorAll("[data-clock]").forEach((clock) => {
+    const format = new Intl.DateTimeFormat("en-GB", { timeZone: clock.dataset.clock, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    const tick = () => {
+      clock.textContent = format.format(new Date()).toUpperCase();
+    };
+    tick();
+    window.setInterval(tick, 1000);
+  });
+
+  const parallax = Array.from(document.querySelectorAll("[data-parallax] img"));
+  const floaters = Array.from(document.querySelectorAll("[data-float]"));
+  if (!reduced && (parallax.length || floaters.length)) {
+    let queued = false;
+    const move = () => {
+      queued = false;
+      const view = window.innerHeight;
+      parallax.forEach((img) => {
+        const box = img.parentElement.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > view) return;
+        const progress = (box.top + box.height / 2 - view / 2) / (view + box.height);
+        img.style.setProperty("--shift", `${(-8 + progress * 16).toFixed(2)}%`);
+      });
+      floaters.forEach((el) => el.style.setProperty("--float", `${(Math.min(window.scrollY, view) * 0.18).toFixed(1)}px`));
+    };
+    window.addEventListener("scroll", () => {
+      if (!queued) {
+        queued = true;
+        window.requestAnimationFrame(move);
+      }
+    }, { passive: true });
+    move();
+  }
 
   if (window.jQuery) {
     window.jQuery(".variations_form").on("found_variation", (event, variation) => {
