@@ -1,0 +1,70 @@
+<?php
+defined('ABSPATH') || exit;
+
+get_header();
+
+while (have_posts()) :
+    the_post();
+    global $product;
+    $slug = $product->get_slug();
+    $glaze = saggar_request_glaze('attribute_pa_glaze', $product instanceof WC_Product_Variable ? ($product->get_default_attributes()['pa_glaze'] ?? 'celadon') : 'celadon');
+    $item = saggar_catalog()[$slug] ?? null;
+    ?>
+    <main id="main" class="split split--page">
+        <div class="split__read">
+            <article class="sheet product" aria-labelledby="product-title">
+                <?php woocommerce_breadcrumb(); ?>
+                <?php wc_print_notices(); ?>
+                <div class="product__head" data-rise>
+                    <h1 id="product-title"><?php the_title(); ?></h1>
+                    <p class="product__price"><?php echo wp_kses_post($product->get_price_html()); ?></p>
+                    <p class="product__short"><?php echo esc_html(wp_strip_all_tags($product->get_short_description())); ?></p>
+                </div>
+                <?php if ($item) : ?>
+                    <div class="pick__plate"><?php echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo']); ?></div>
+                <?php endif; ?>
+                <div class="product__buy" data-rise>
+                    <?php woocommerce_template_single_add_to_cart(); ?>
+                </div>
+                <div class="product__notes" data-rise>
+                    <h2>From Firing <?php echo (int) SAGGAR_FIRING['number']; ?></h2>
+                    <?php echo wp_kses_post(wpautop($product->get_description())); ?>
+                    <ul class="product__facts" role="list">
+                        <li><span>Clay</span><span>Etruria Marl, foot left raw</span></li>
+                        <li><span>Fired</span><span>Cone 10, 1,280°C, reduction</span></li>
+                        <li><span>Firing</span><span><?php echo (int) SAGGAR_FIRING['number']; ?>, opened <?php echo esc_html(SAGGAR_FIRING['opened']); ?></span></li>
+                        <li><span>Delivery</span><span>UK £6.50, free over £120</span></li>
+                    </ul>
+                    <div class="product__pair">
+                        <figure>
+                            <?php echo saggar_picture('gladstone-bottle-kiln', 'A brick bottle kiln at the Gladstone works in Longton', ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
+                            <figcaption>A bottle kiln at the Gladstone works, Longton, where the town fired its ware for two centuries.</figcaption>
+                        </figure>
+                        <figure>
+                            <?php echo saggar_picture('saggars-stack', 'Fireclay saggars stacked at the Gladstone Pottery Museum', ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
+                            <figcaption>Saggars, the fireclay boxes the studio is named after.</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="split__stage">
+            <div class="stage" data-stage data-glaze="<?php echo esc_attr($glaze); ?>">
+                <div class="stage__layer stage__layer--pot is-on" data-layer="pot">
+                    <?php
+                    if ($item) {
+                        echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo', 'eager' => true]);
+                    } else {
+                        echo woocommerce_get_product_thumbnail('large');
+                    }
+                    ?>
+                    <p class="stage__caption" data-live="caption"><?php echo esc_html($product->get_name() . ', ' . strtolower(SAGGAR_GLAZES[$glaze]['name']) . ', Firing ' . SAGGAR_FIRING['number']); ?></p>
+                </div>
+                <p class="stage__bar"><span>Each piece differs a little by where it sat in the kiln</span></p>
+            </div>
+        </div>
+    </main>
+    <?php
+endwhile;
+
+get_footer();

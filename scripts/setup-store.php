@@ -25,6 +25,8 @@ $store_options = [
     'woocommerce_store_pages_only'     => 'no',
     'woocommerce_show_marketplace_suggestions' => 'no',
     'woocommerce_allow_tracking'       => 'no',
+    'woocommerce_cart_redirect_after_add' => 'yes',
+    'woocommerce_enable_ajax_add_to_cart' => 'no',
 ];
 foreach ($store_options as $key => $value) {
     update_option($key, $value);
@@ -107,6 +109,7 @@ foreach ($catalog as $slug => [$title, $cat, $sizes, $short, $weight]) {
     $product->set_description($short . "\n\nEvery piece from a firing is a little different: glaze thickness, flashing and the colour of the clay change with where it sat in the kiln. The piece you receive will be from the same firing and glaze as the one you choose, not the one drawn here.");
     $product->set_category_ids([$parent, $categories[$cat]]);
     $product->set_reviews_allowed(false);
+    $product->set_menu_order(array_search($slug, array_keys($catalog), true));
     $product->set_weight((string) $weight);
 
     $glaze_attr = new WC_Product_Attribute();
@@ -153,7 +156,7 @@ foreach ($catalog as $slug => [$title, $cat, $sizes, $short, $weight]) {
             $variation->set_sku($sku);
             $variation->set_regular_price((string) $price);
             $variation->set_manage_stock(true);
-            $stock = mt_rand(2, 9);
+            $stock = mt_rand(1, 3);
             $variation->set_stock_quantity($stock);
             $variation->set_stock_status('instock');
             $variation->set_status('publish');

@@ -1,0 +1,74 @@
+<?php
+
+require_once __DIR__ . '/inc/drawings.php';
+require_once __DIR__ . '/inc/store.php';
+require_once __DIR__ . '/inc/woocommerce.php';
+
+const SAGGAR_VERSION = '1.0.0';
+
+add_action('after_setup_theme', function () {
+    add_theme_support('title-tag');
+    add_theme_support('html5', ['search-form', 'gallery', 'caption', 'style', 'script', 'navigation-widgets']);
+    add_theme_support('woocommerce', [
+        'thumbnail_image_width' => 600,
+        'single_image_width'    => 800,
+    ]);
+    add_theme_support('responsive-embeds');
+});
+
+add_action('wp_enqueue_scripts', function () {
+    $css = get_theme_file_path('assets/css/site.css');
+    $js = get_theme_file_path('assets/js/site.js');
+    wp_enqueue_style('saggar', get_theme_file_uri('assets/css/site.css'), [], SAGGAR_VERSION . '.' . filemtime($css));
+    wp_enqueue_script('saggar', get_theme_file_uri('assets/js/site.js'), [], SAGGAR_VERSION . '.' . filemtime($js), ['strategy' => 'defer', 'in_footer' => true]);
+
+    if (is_front_page() || is_product() || is_shop() || is_product_taxonomy()) {
+        wp_add_inline_script('saggar', 'window.SAGGAR=' . wp_json_encode(saggar_live_data()) . ';', 'before');
+    }
+
+    if (is_front_page()) {
+        wp_dequeue_style('wp-block-library');
+        wp_dequeue_style('classic-theme-styles');
+        wp_dequeue_style('global-styles');
+        wp_dequeue_style('wc-blocks-style');
+    }
+}, 20);
+
+add_action('wp_head', function () {
+    printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/eb-garamond-roman.woff2')));
+    if (is_front_page()) {
+        printf('<link rel="preload" as="image" href="%s" imagesrcset="%s 720w, %s 1125w" imagesizes="(min-width: 900px) 50vw, 100vw" fetchpriority="high">' . "\n",
+            esc_url(saggar_media('gladstone-bottle-kiln', 1400)),
+            esc_url(saggar_media('gladstone-bottle-kiln', 720)),
+            esc_url(saggar_media('gladstone-bottle-kiln', 1400))
+        );
+    }
+    echo '<meta name="theme-color" content="#3b1610">' . "\n";
+    echo '<script>document.documentElement.classList.add("js")</script>' . "\n";
+}, 1);
+
+add_filter('document_title_separator', fn() => '·');
+
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');
+remove_action('wp_head', 'wp_generator');
+remove_action('wp_head', 'rsd_link');
+remove_action('wp_head', 'wlwmanifest_link');
+
+add_filter('wp_resource_hints', function (array $urls, string $relation) {
+    return $relation === 'dns-prefetch' ? array_filter($urls, fn($u) => !str_contains((string) (is_array($u) ? ($u['href'] ?? '') : $u), 's.w.org')) : $urls;
+}, 10, 2);
+
+function saggar_basket_count(): int
+{
+    return function_exists('WC') && WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0;
+}
+
+function saggar_nav_links(): array
+{
+    return [
+        ['Shop', function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')],
+        ['The kiln', home_url('/#kiln')],
+        ['Shipping & returns', home_url('/shipping-returns/')],
+    ];
+}

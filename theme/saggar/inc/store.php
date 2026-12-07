@@ -1,0 +1,194 @@
+<?php
+
+const SAGGAR_FIRING = [
+    'number'  => 31,
+    'pieces'  => 140,
+    'opened'  => 'Saturday 6 December 2026',
+    'next'    => 32,
+    'next_in' => 'Friday 2 January',
+    'next_on' => 'Saturday 3 January',
+];
+
+function saggar_catalog(): array
+{
+    static $catalog = null;
+    if ($catalog !== null) {
+        return $catalog;
+    }
+    if (!function_exists('wc_get_products')) {
+        return $catalog = [];
+    }
+
+    $products = wc_get_products(['limit' => -1, 'status' => 'publish', 'type' => 'variable']);
+    $catalog = [];
+    foreach ($products as $product) {
+        $catalog[$product->get_slug()] = saggar_product_entry($product);
+    }
+    uksort($catalog, fn($a, $b) => array_search($a, SAGGAR_SHAPES, true) <=> array_search($b, SAGGAR_SHAPES, true));
+    return $catalog;
+}
+
+function saggar_product_entry(WC_Product_Variable $product): array
+{
+    $sizes = [];
+    $glazes = [];
+    $images = [];
+    $from = null;
+    $left = 0;
+
+    foreach ($product->get_children() as $child_id) {
+        $variation = wc_get_product($child_id);
+        if (!$variation || !$variation->is_purchasable()) {
+            continue;
+        }
+        $attributes = $variation->get_attributes();
+        $glaze = $attributes['pa_glaze'] ?? '';
+        $size = $attributes['pa_size'] ?? '';
+        if ($glaze === '' || $size === '') {
+            continue;
+        }
+        $size_term = get_term_by('slug', $size, 'pa_size');
+        $sizes[$size] = $size_term ? $size_term->name : $size;
+        $price = (float) $variation->get_price();
+        $stock = $variation->is_in_stock() ? (int) $variation->get_stock_quantity() : 0;
+        $from = $from === null ? $price : min($from, $price);
+        $left += $stock;
+        if (!isset($images[$glaze]) && $variation->get_image_id()) {
+            $images[$glaze] = [
+                'large' => (string) wp_get_attachment_image_url($variation->get_image_id(), 'woocommerce_single'),
+                'thumb' => (string) wp_get_attachment_image_url($variation->get_image_id(), 'woocommerce_gallery_thumbnail'),
+            ];
+        }
+        $glazes[$glaze][$size] = [
+            'price' => $price,
+            'stock' => $stock,
+            'add'   => add_query_arg([
+                'add-to-cart'        => $product->get_id(),
+                'variation_id'       => $child_id,
+                'attribute_pa_glaze' => $glaze,
+                'attribute_pa_size'  => $size,
+            ], wc_get_cart_url()),
+        ];
+    }
+
+    uksort($sizes, fn($a, $b) => (int) $a <=> (int) $b);
+
+    return [
+        'id'     => $product->get_id(),
+        'slug'   => $product->get_slug(),
+        'name'   => $product->get_name(),
+        'url'    => get_permalink($product->get_id()),
+        'short'  => wp_strip_all_tags($product->get_short_description()),
+        'sizes'  => $sizes,
+        'glazes' => $glazes,
+        'images' => $images,
+        'from'   => (float) $from,
+        'left'   => $left,
+    ];
+}
+
+function saggar_pieces_left(): int
+{
+    return array_sum(array_column(saggar_catalog(), 'left'));
+}
+
+function saggar_glaze_about(string $glaze): string
+{
+    $term = get_term_by('slug', $glaze, 'pa_glaze');
+    return $term ? $term->description : '';
+}
+
+function saggar_money(float $amount): string
+{
+    $whole = floor($amount) == $amount;
+    return '£' . number_format($amount, $whole ? 0 : 2);
+}
+
+function saggar_live_data(): array
+{
+    $glazes = [];
+    foreach (SAGGAR_GLAZES as $slug => $glaze) {
+        $glazes[$slug] = [
+            'name'  => $glaze['name'],
+            'about' => saggar_glaze_about($slug),
+            'style' => saggar_glaze_style($slug),
+        ];
+    }
+    return ['glazes' => $glazes, 'products' => saggar_catalog()];
+}
+
+function saggar_media(string $name, int $width = 1400): string
+{
+    return get_theme_file_uri("assets/media/{$name}-{$width}.webp");
+}
+
+function saggar_picture(string $name, string $alt, array $args = []): string
+{
+    $sizes = $args['sizes'] ?? '(min-width: 900px) 50vw, 100vw';
+    $class = $args['class'] ?? '';
+    $loading = $args['eager'] ?? false ? 'eager' : 'lazy';
+    $priority = $args['eager'] ?? false ? " fetchpriority='high'" : '';
+    $path = get_theme_file_path("assets/media/{$name}-1400.webp");
+    [$w, $h] = file_exists($path) ? getimagesize($path) : [1400, 1400];
+    return sprintf(
+        "<img class='%s' src='%s' srcset='%s 720w, %s %dw' sizes='%s' width='%d' height='%d' alt='%s' loading='%s' decoding='async'%s>",
+        esc_attr($class),
+        esc_url(saggar_media($name, 1400)),
+        esc_url(saggar_media($name, 720)),
+        esc_url(saggar_media($name, 1400)),
+        $w,
+        esc_attr($sizes),
+        $w,
+        $h,
+        esc_attr($alt),
+        $loading,
+        $priority
+    );
+}
+
+function saggar_product_image(array $item, string $glaze, string $size, array $args = []): string
+{
+    $src = $item['images'][$glaze][$size] ?? '';
+    if ($src === '') {
+        return saggar_draw($item['slug'], $glaze, ['class' => 'pot--live']);
+    }
+    $dimension = $size === 'thumb' ? 100 : 800;
+    return sprintf(
+        "<img class='%s' src='%s' width='%d' height='%d' alt='%s' loading='%s' decoding='async' data-live-img='%s' data-slug='%s'>",
+        esc_attr($args['class'] ?? ''),
+        esc_url($src),
+        $dimension,
+        $dimension,
+        esc_attr($args['alt'] ?? sprintf('Drawing of the %s in %s', strtolower($item['name']), strtolower(SAGGAR_GLAZES[$glaze]['name']))),
+        ($args['eager'] ?? false) ? 'eager' : 'lazy',
+        esc_attr($size),
+        esc_attr($item['slug'])
+    );
+}
+
+function saggar_credits_html(bool $all = true): string
+{
+    $file = get_theme_file_path('assets/media/credits.json');
+    if (!file_exists($file)) {
+        return '';
+    }
+    $credits = json_decode((string) file_get_contents($file), true) ?: [];
+    $items = [];
+    foreach ($credits as $credit) {
+        $file = (string) $credit['file'];
+        if (!$all && !str_contains($file, 'albion') && !(is_product() && (str_contains($file, 'gladstone') || str_contains($file, 'saggars-stack')))) {
+            continue;
+        }
+        $creator = preg_replace('/^Photograph by\s+/i', '', (string) ($credit['creator'] ?? ''));
+        $creator = trim(preg_replace('/\s*\(.*$/', '', $creator), " .,");
+        $items[] = sprintf(
+            '<a href="%s">%s</a>%s, <a href="%s">%s</a>',
+            esc_url($credit['page']),
+            esc_html(preg_replace('/\s+-\s+geograph\.org\.uk.*$/', '', (string) $credit['title'])),
+            $creator !== '' ? ' by ' . esc_html($creator) : '',
+            esc_url($credit['licenseUrl']),
+            esc_html($credit['license'])
+        );
+    }
+    return 'Pictures via Wikimedia Commons: ' . implode('; ', $items) . '.';
+}
