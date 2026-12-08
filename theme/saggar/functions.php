@@ -38,13 +38,25 @@ add_action('wp_enqueue_scripts', function () {
         wp_add_inline_script('saggar', 'window.SAGGAR_VAT=' . wp_json_encode(__('UK VAT is removed for delivery outside the UK, so the total is lower than the shelf price. Import charges may be due on arrival.', 'saggar')) . ';', 'before');
     }
 
-    if (is_front_page()) {
+    if (saggar_blockless_view()) {
         wp_dequeue_style('wp-block-library');
         wp_dequeue_style('classic-theme-styles');
         wp_dequeue_style('global-styles');
         wp_dequeue_style('wc-blocks-style');
     }
 }, 20);
+
+function saggar_blockless_view(): bool
+{
+    return is_front_page() || (function_exists('is_product') && (is_product() || is_shop() || is_product_taxonomy()));
+}
+
+add_action('wp_footer', function () {
+    if (saggar_blockless_view()) {
+        remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
+        remove_action('wp_print_footer_scripts', 'wp_enqueue_stored_styles', 1);
+    }
+}, 0);
 
 add_action('wp_head', function () {
     printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/gloock.woff2')));
@@ -68,13 +80,4 @@ add_filter('wp_resource_hints', function (array $urls, string $relation) {
 function saggar_basket_count(): int
 {
     return function_exists('WC') && WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0;
-}
-
-function saggar_nav_links(): array
-{
-    return [
-        ['Shop', function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')],
-        ['The kiln', home_url('/#kiln')],
-        ['Shipping & returns', home_url('/shipping-returns/')],
-    ];
 }
