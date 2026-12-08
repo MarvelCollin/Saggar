@@ -31,9 +31,9 @@
   const q = new URLSearchParams(location.search);
   const fig = document.getElementById('kiln');
   if (q.has('poster')) { fig.classList.add('poster-mode'); fig.style.setProperty('--pw', (q.get('w') || 1400) + 'px'); fig.style.setProperty('--ph', (q.get('h') || 875) + 'px'); }
-  const { mountKiln } = await import('/theme/saggar/assets/js/kiln.js');
+  const { mountKiln } = await import('/theme/saggar/assets/js/kiln/kiln.js');
   let frames = 0, acc = 0;
-  const kiln = await mountKiln(fig, { model: '/theme/saggar/assets/models/bottle-oven.glb', glazes, glaze: q.get('g') || 'celadon', lite: q.has('lite'), capture: q.has('poster'), onFrame: (dt) => { frames++; acc += dt; if (acc > 1) { document.getElementById('fps').textContent = Math.round(frames / acc) + ' fps'; window.__fps = frames / acc; frames = 0; acc = 0; } } });
+  const kiln = await mountKiln(fig, { model: q.has('lite') ? '/theme/saggar/assets/models/bottle-oven-lite.glb' : '/theme/saggar/assets/models/bottle-oven.glb', glazes, glaze: q.get('g') || 'celadon', lite: q.has('lite'), capture: q.has('poster'), onFrame: (dt) => { frames++; acc += dt; if (acc > 1) { document.getElementById('fps').textContent = Math.round(frames / acc) + ' fps'; window.__fps = frames / acc; frames = 0; acc = 0; } } });
   window.kiln = kiln;
   if (q.has('p')) kiln.setProgress(parseFloat(q.get('p')));
   document.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => kiln.setGlaze(b.dataset.g));
