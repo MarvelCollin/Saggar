@@ -2152,6 +2152,11 @@ main.page {
 }
 
 .js.rise-ready .hero__pot {
+  opacity: 0;
+}
+
+.js.rise-ready .hero__pot.is-loaded {
+  opacity: 1;
   animation: drop 1.6s var(--ease) 0.35s both;
 }
 
@@ -2180,6 +2185,7 @@ main.page {
   }
 }
 
+[data-float] img,
 [data-float] svg {
   transform: translateY(var(--float, 0px));
   will-change: transform;
@@ -2694,6 +2700,7 @@ main.page {
   }
 
   .bleed img,
+  [data-float] img,
   [data-float] svg {
     transform: none !important;
   }

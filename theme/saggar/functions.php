@@ -62,7 +62,7 @@ add_action('wp_head', function () {
     printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/gloock.woff2')));
     printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url(get_theme_file_uri('assets/fonts/inter.woff2')));
     echo '<meta name="theme-color" content="#2e0f06">' . "\n";
-    echo '<script>document.documentElement.classList.add("js")</script>' . "\n";
+    echo '<script>(function(d){d.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){d.classList.add("rise-ready");setTimeout(function(){if(!window.SAGGAR_READY)d.classList.remove("rise-ready")},4000)}})(document.documentElement)</script>' . "\n";
 }, 1);
 
 add_filter('document_title_separator', fn() => '·');

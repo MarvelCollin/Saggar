@@ -346,7 +346,7 @@ function saggar_hero_pot(): string
     }
     [$width, $height] = getimagesize(get_theme_file_path($file));
     return sprintf(
-        "<img src='%s' srcset='%s 360w, %s 640w' sizes='(min-width: 640px) 22vw, 140px' width='%d' height='%d' alt='' decoding='async' fetchpriority='low'>",
+        "<img src='%s' srcset='%s 360w, %s 640w' sizes='(min-width: 640px) 22vw, 140px' width='%d' height='%d' alt='' decoding='async' fetchpriority='low' onload='this.parentNode.classList.add(\"is-loaded\")'>",
         esc_url(get_theme_file_uri($file)),
         esc_url(get_theme_file_uri('assets/media/hero-jug-360.webp')),
         esc_url(get_theme_file_uri($file)),

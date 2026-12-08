@@ -221,8 +221,8 @@
     if (match) state.shape = match.slug;
   }
 
+  window.SAGGAR_READY = true;
   if (!reduced && "IntersectionObserver" in window) {
-    document.documentElement.classList.add("rise-ready");
     const risers = document.querySelectorAll("[data-rise]");
     risers.forEach((el) => {
       const siblings = Array.from(el.parentElement.children).filter((child) => child.matches("[data-rise]"));
