@@ -307,6 +307,7 @@ function saggar_live_data(): array
             'altDetail' => __('Close up of the {glaze} glaze on the {name}', 'saggar'),
             'drawing'   => __('Drawing of the {name} in {glaze}', 'saggar'),
             'tileSold'  => __('(sold out)', 'saggar'),
+            'adding'    => __('Adding to basket…', 'saggar'),
         ],
     ];
 }

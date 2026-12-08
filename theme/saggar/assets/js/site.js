@@ -460,6 +460,28 @@
     });
   }
 
+  document.querySelectorAll("select.is-tiled").forEach((select) => (select.tabIndex = -1));
+
+  if (buyForm && realButton) {
+    buyForm.addEventListener("submit", (event) => {
+      if (realButton.classList.contains("is-adding")) {
+        event.preventDefault();
+        return;
+      }
+      if (event.defaultPrevented || realButton.classList.contains("disabled")) return;
+      const label = realButton.textContent;
+      realButton.classList.add("is-adding");
+      realButton.setAttribute("aria-disabled", "true");
+      realButton.textContent = say("adding", {});
+      window.addEventListener("pageshow", (shown) => {
+        if (!shown.persisted) return;
+        realButton.textContent = label;
+        realButton.classList.remove("is-adding");
+        realButton.removeAttribute("aria-disabled");
+      });
+    });
+  }
+
   function markSold(form) {
     const product = data && state.shape ? data.products[state.shape] : null;
     const group = form.querySelector("[data-tiles]");

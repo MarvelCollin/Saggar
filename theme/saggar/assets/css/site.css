@@ -182,6 +182,11 @@ button.button {
   transition: background-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
 }
 
+.single_add_to_cart_button.is-adding {
+  cursor: progress;
+  opacity: 0.75;
+}
+
 .pill:hover,
 .button:hover,
 .single_add_to_cart_button:hover {
