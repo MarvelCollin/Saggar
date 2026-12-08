@@ -368,6 +368,54 @@ button.button {
   opacity: 0.6;
 }
 
+.hero__offer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-top: max(64px, 9vw);
+  position: relative;
+  z-index: 2;
+}
+
+.hero__lede {
+  max-width: 46ch;
+  font-size: var(--step-body);
+  line-height: 1.45;
+}
+
+.hero__cta {
+  flex: none;
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.hero__cta:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.product__eta,
+.eta-banner {
+  font-size: var(--step-small);
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.product__eta {
+  margin-top: 14px;
+}
+
+.eta-banner {
+  margin: 0 0 20px;
+  padding: 12px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
 .hero__photo {
   grid-column: 1 / -1;
   margin-top: 24px;
@@ -2393,6 +2441,12 @@ main.page {
 @media (max-width: 639px) {
   .hero__photo {
     aspect-ratio: 4 / 5;
+  }
+
+  .hero__offer {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 56px;
   }
 
   .hero__left,

@@ -28,6 +28,9 @@ while (have_posts()) :
                 <?php endif; ?>
                 <div class="product__buy" data-rise>
                     <?php woocommerce_template_single_add_to_cart(); ?>
+                    <?php if ($product->is_in_stock()) : ?>
+                        <p class="product__eta"><?php echo esc_html(saggar_eta_line()); ?></p>
+                    <?php endif; ?>
                 </div>
                 <div class="product__notes" data-rise>
                     <h2><?php echo esc_html(sprintf(__('From Firing %d', 'saggar'), saggar_firing()['number'])); ?></h2>
@@ -36,7 +39,7 @@ while (have_posts()) :
                         <li><span><?php esc_html_e('Clay', 'saggar'); ?></span><span><?php esc_html_e('Etruria Marl, foot left raw', 'saggar'); ?></span></li>
                         <li><span><?php esc_html_e('Fired', 'saggar'); ?></span><span><?php esc_html_e('Cone 10, 1,280°C, reduction', 'saggar'); ?></span></li>
                         <li><span><?php esc_html_e('Firing', 'saggar'); ?></span><span><?php echo esc_html(sprintf(__('%1$d, opened %2$s', 'saggar'), saggar_firing()['number'], saggar_firing()['opened'])); ?></span></li>
-                        <li><span><?php esc_html_e('Delivery', 'saggar'); ?></span><span><?php esc_html_e('UK £6.50, free over £120', 'saggar'); ?></span></li>
+                        <li><span><?php esc_html_e('Delivery', 'saggar'); ?></span><span><?php esc_html_e('UK £6.50, free over £120. Europe £18, rest of the world £32, all tracked.', 'saggar'); ?></span></li>
                     </ul>
                     <div class="product__pair">
                         <figure data-rise>

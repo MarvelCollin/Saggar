@@ -157,3 +157,44 @@ add_filter('gettext', function (string $translation, string $text, string $domai
     }
     return saggar_blocks_wording()[$text] ?? $translation;
 }, 20, 3);
+
+function saggar_eta_banner(string $html): string
+{
+    if (is_wc_endpoint_url('order-received') || is_wc_endpoint_url('order-pay')) {
+        return $html;
+    }
+    return '<p class="eta-banner">' . esc_html(saggar_eta_line()) . '</p>' . $html;
+}
+
+add_filter('render_block_woocommerce/cart', 'saggar_eta_banner');
+add_filter('render_block_woocommerce/checkout', 'saggar_eta_banner');
+
+function saggar_order_post_note(WC_Order $order): string
+{
+    $uk = $order->get_shipping_country() === 'GB' || ($order->get_shipping_country() === '' && $order->get_billing_country() === 'GB');
+    if ($order->has_status('on-hold')) {
+        return $uk
+            ? sprintf(__('Your pot is posted the working day your bank transfer clears, by Royal Mail Tracked 48, and is with you %d working days later. The tracking number comes by email.', 'saggar'), (int) saggar_setting('uk_days'))
+            : __('Your pot is posted the working day your bank transfer clears, tracked all the way. The tracking number comes by email.', 'saggar');
+    }
+    $created = $order->get_date_created();
+    $eta = saggar_eta($created ? $created->getTimestamp() : null);
+    return $uk
+        ? sprintf(__('Your pot is posted on %1$s by Royal Mail Tracked 48 and should be with you by %2$s. The tracking number comes by email.', 'saggar'), $eta['posted'], $eta['arrives'])
+        : sprintf(__('Your pot is posted on %s, tracked all the way. The tracking number comes by email.', 'saggar'), $eta['posted']);
+}
+
+add_action('woocommerce_thankyou', function ($order_id) {
+    $order = wc_get_order($order_id);
+    if ($order) {
+        printf('<p class="eta-banner eta-banner--order">%s</p>', esc_html(saggar_order_post_note($order)));
+    }
+}, 5);
+
+add_action('woocommerce_email_before_order_table', function ($order, $sent_to_admin, $plain_text, $email = null) {
+    if ($sent_to_admin || !$order instanceof WC_Order || !$email || !in_array($email->id, ['customer_on_hold_order', 'customer_processing_order'], true)) {
+        return;
+    }
+    $note = saggar_order_post_note($order);
+    echo $plain_text ? esc_html($note) . "\n\n" : '<p style="margin:0 0 16px">' . esc_html($note) . '</p>';
+}, 5, 4);

@@ -10,6 +10,8 @@ function saggar_setting_defaults(): array
         'next_in'         => '2027-01-01',
         'next_on'         => '2027-01-02',
         'open_hours'      => __('10am to 4pm', 'saggar'),
+        'post_cutoff'     => 14,
+        'uk_days'         => 2,
         'studio_street'   => 'Unit 4, Uttoxeter Road',
         'studio_town'     => 'Longton, Stoke-on-Trent',
         'studio_postcode' => 'ST3 1PH',
@@ -86,6 +88,8 @@ function saggar_sanitize_settings($input): array
     foreach (['firing_number', 'firing_pieces', 'next_number'] as $key) {
         $clean[$key] = isset($input[$key]) ? absint($input[$key]) : $defaults[$key];
     }
+    $clean['post_cutoff'] = isset($input['post_cutoff']) ? min(23, absint($input['post_cutoff'])) : $defaults['post_cutoff'];
+    $clean['uk_days'] = isset($input['uk_days']) ? max(1, min(10, absint($input['uk_days']))) : $defaults['uk_days'];
     foreach (['firing_opened', 'next_in', 'next_on'] as $key) {
         $value = (string) ($input[$key] ?? '');
         $clean[$key] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : $defaults[$key];
@@ -165,6 +169,13 @@ function saggar_settings_page(): void
                 saggar_settings_field('next_in', __('Goes in on', 'saggar'), 'date');
                 saggar_settings_field('next_on', __('Door opens on', 'saggar'), 'date');
                 saggar_settings_field('open_hours', __('Opening hours', 'saggar'));
+                ?>
+            </table>
+            <h2><?php esc_html_e('Posting', 'saggar'); ?></h2>
+            <table class="form-table" role="presentation">
+                <?php
+                saggar_settings_field('post_cutoff', __('Posted the same day if ordered before (hour, 24h)', 'saggar'), 'number');
+                saggar_settings_field('uk_days', __('Working days in the post to UK addresses', 'saggar'), 'number', __('Shown as a "with you by" date on the home page, product pages, basket and checkout.', 'saggar'));
                 ?>
             </table>
             <h2><?php esc_html_e('Studio', 'saggar'); ?></h2>

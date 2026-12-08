@@ -10,6 +10,40 @@ function saggar_day(string $iso, bool $with_year = false): string
     return wp_date($with_year ? 'l j F Y' : 'l j F', $date->setTime(12, 0)->getTimestamp(), $zone);
 }
 
+function saggar_eta(?int $now = null): array
+{
+    $zone = new DateTimeZone('Europe/London');
+    $at = (new DateTimeImmutable('@' . ($now ?? time())))->setTimezone($zone);
+    $working = fn(DateTimeImmutable $d): bool => (int) $d->format('N') < 6 && !in_array($d->format('m-d'), ['12-25', '12-26', '01-01'], true);
+    $posted = $at;
+    if (!$working($posted) || (int) $posted->format('G') >= (int) saggar_setting('post_cutoff')) {
+        do {
+            $posted = $posted->modify('+1 day');
+        } while (!$working($posted));
+    }
+    $arrives = $posted;
+    for ($i = 0; $i < max(1, (int) saggar_setting('uk_days')); $i++) {
+        do {
+            $arrives = $arrives->modify('+1 day');
+        } while (!$working($arrives));
+    }
+    $label = fn(DateTimeImmutable $d): string => wp_date('l j F', $d->setTime(12, 0)->getTimestamp(), $zone);
+    return [
+        'today'   => $posted->format('Y-m-d') === $at->format('Y-m-d'),
+        'cutoff'  => gmdate('ga', (int) saggar_setting('post_cutoff') * HOUR_IN_SECONDS),
+        'posted'  => $label($posted),
+        'arrives' => $label($arrives),
+    ];
+}
+
+function saggar_eta_line(): string
+{
+    $eta = saggar_eta();
+    return $eta['today']
+        ? sprintf(__('Order before %1$s and it is posted today, with you by %2$s in the UK.', 'saggar'), $eta['cutoff'], $eta['arrives'])
+        : sprintf(__('Posted on %1$s, with you by %2$s in the UK.', 'saggar'), $eta['posted'], $eta['arrives']);
+}
+
 function saggar_firing(): array
 {
     $s = saggar_settings();

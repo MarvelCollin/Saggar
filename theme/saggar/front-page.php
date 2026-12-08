@@ -21,6 +21,10 @@ $tiles_for = [
             <span class="hero__left"><?php esc_html_e('Stoneware', 'saggar'); ?></span>
             <span class="hero__right"><?php esc_html_e('by the firing', 'saggar'); ?></span>
         </h1>
+        <div class="hero__offer">
+            <p class="hero__lede"><?php echo esc_html(sprintf(__('%1$d of %2$d pieces from Firing %3$d are still on the shelf.', 'saggar'), $left, $firing['pieces'], $firing['number']) . ' ' . saggar_eta_line()); ?></p>
+            <a class="pill hero__cta" href="<?php echo esc_url($shop_url); ?>"><?php echo esc_html(sprintf(__('Shop Firing %d', 'saggar'), $firing['number'])); ?> <span aria-hidden="true">↗</span></a>
+        </div>
         <p class="hero__firing" aria-hidden="true"><?php echo esc_html(sprintf(__('Firing %d', 'saggar'), $firing['number'])); ?></p>
         <div class="hero__pot" aria-hidden="true" data-float><?php echo saggar_hero_pot(); ?></div>
         <span class="rule rule--hero" aria-hidden="true"></span>
