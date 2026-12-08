@@ -13,27 +13,70 @@
 
   const caption = stage ? stage.querySelector('[data-live="caption"]') : null;
 
-  function swapImage(img) {
-    if (!data) return;
-    const product = data.products[img.dataset.slug];
-    const source = product && product.images && product.images[state.glaze];
-    const src = source && source[img.dataset.liveImg];
-    if (!src || img.getAttribute("src") === src) return;
-    const name = product.name.toLowerCase();
-    if (reduced) {
-      img.src = src;
-    } else {
-      img.classList.add("is-swapping");
-      window.setTimeout(() => {
-        img.src = src;
-        img.addEventListener("load", () => img.classList.remove("is-swapping"), { once: true });
-      }, 180);
-    }
-    if (img.alt === "") return;
-    const colour = lower(data.glazes[state.glaze].name);
-    const view = img.dataset.liveImg;
-    img.alt = say(view === "top" ? "altTop" : view === "detail" ? "altDetail" : "alt", { name, glaze: colour });
+  const fetched = new Map();
+
+  function imageSource(img, glaze) {
+    const product = data && data.products[img.dataset.slug];
+    const set = product && product.images && product.images[glaze];
+    const key = img.dataset.liveImg;
+    if (!set || !set[key]) return null;
+    return { product, src: set[key], srcset: set[key + "_srcset"] || "" };
   }
+
+  function fetchImage(source, sizes) {
+    const id = source.srcset || source.src;
+    if (!fetched.has(id)) {
+      const probe = new Image();
+      if (source.srcset) {
+        probe.sizes = sizes || "100vw";
+        probe.srcset = source.srcset;
+      }
+      probe.src = source.src;
+      fetched.set(id, probe.decode().catch(() => {}));
+    }
+    return fetched.get(id);
+  }
+
+  function swapImage(img) {
+    const source = imageSource(img, state.glaze);
+    if (!source || img.getAttribute("src") === source.src) return;
+    const glaze = state.glaze;
+    img.dataset.want = source.src;
+    const ready = nearScreen(img) ? fetchImage(source, img.getAttribute("sizes")) : Promise.resolve();
+    ready.then(() => {
+      if (img.dataset.want !== source.src) return;
+      if (source.srcset) img.srcset = source.srcset;
+      else img.removeAttribute("srcset");
+      img.src = source.src;
+      if (img.alt === "") return;
+      const view = img.dataset.liveImg;
+      img.alt = say(view === "top" ? "altTop" : view === "detail" ? "altDetail" : "alt", { name: lower(source.product.name), glaze: lower(data.glazes[glaze].name) });
+    });
+  }
+
+  function nearScreen(img) {
+    const box = img.getBoundingClientRect();
+    return box.bottom > -200 && box.top < window.innerHeight + 200 && box.right > -200 && box.left < window.innerWidth + 200;
+  }
+
+  function warmGlaze(glaze) {
+    if (!data || !data.glazes[glaze]) return;
+    document.querySelectorAll("img[data-live-img]").forEach((img) => {
+      if (!nearScreen(img)) return;
+      const source = imageSource(img, glaze);
+      if (source) fetchImage(source, img.getAttribute("sizes"));
+    });
+  }
+
+  function warmNext() {
+    const order = data ? Object.keys(data.glazes) : [];
+    const next = order[(order.indexOf(state.glaze) + 1) % order.length];
+    const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1200));
+    idle(() => warmGlaze(next));
+  }
+
+  if (document.readyState === "complete") warmNext();
+  else window.addEventListener("load", warmNext, { once: true });
 
   const nav = document.querySelector(".nav");
   const toggle = nav ? nav.querySelector(".nav__toggle") : null;
@@ -126,6 +169,7 @@
     writeCards();
     writeCaption();
     document.dispatchEvent(new CustomEvent("saggar:glaze", { detail: { glaze } }));
+    warmNext();
   }
 
   document.querySelectorAll("[data-tiles]").forEach((group) => {
@@ -150,6 +194,8 @@
           }
         }
       });
+      tile.addEventListener("pointerenter", () => warmGlaze(tile.dataset.glaze));
+      tile.addEventListener("focus", () => warmGlaze(tile.dataset.glaze));
       tile.addEventListener("keydown", (event) => {
         if (event.key === " ") {
           event.preventDefault();

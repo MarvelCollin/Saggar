@@ -24,7 +24,7 @@ while (have_posts()) :
                     <p class="product__short"><?php echo esc_html(wp_strip_all_tags($product->get_short_description())); ?></p>
                 </div>
                 <?php if ($item) : ?>
-                    <div class="pick__plate" data-gallery><?php echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo', 'eager' => true]); ?><?php echo saggar_views_html($item, $glaze); ?></div>
+                    <div class="pick__plate" data-gallery><?php echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo', 'eager' => true, 'sizes' => SAGGAR_STAGE_SIZES]); ?><?php echo saggar_views_html($item, $glaze); ?></div>
                 <?php endif; ?>
                 <div class="product__buy" data-rise>
                     <?php woocommerce_template_single_add_to_cart(); ?>
@@ -57,7 +57,7 @@ while (have_posts()) :
                                 if ($other === $glaze || empty($item['images'][$other]['large'])) {
                                     continue;
                                 } ?>
-                                <li data-rise><a href="<?php echo esc_url(add_query_arg('attribute_pa_glaze', $other, $item['url'])); ?>"><img src="<?php echo esc_url($item['images'][$other]['large']); ?>" width="800" height="800" alt="" loading="lazy" decoding="async"><span><?php echo esc_html($info['name']); ?></span></a></li>
+                                <li data-rise><a href="<?php echo esc_url(add_query_arg('attribute_pa_glaze', $other, $item['url'])); ?>"><?php echo saggar_product_image($item, $other, 'large', ['alt' => '', 'live' => false, 'sizes' => '(max-width: 639px) 40vw, 12vw']); ?><span><?php echo esc_html($info['name']); ?></span></a></li>
                             <?php endforeach; ?>
                         </ul>
                     </div>
@@ -69,7 +69,7 @@ while (have_posts()) :
                 <div class="stage__layer stage__layer--pot is-on" data-layer="pot">
                     <?php
                     if ($item) {
-                        echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo', 'eager' => true]);
+                        echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo', 'eager' => true, 'sizes' => SAGGAR_STAGE_SIZES]);
                     } else {
                         echo woocommerce_get_product_thumbnail('large');
                     }

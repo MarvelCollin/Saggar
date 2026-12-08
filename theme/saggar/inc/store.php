@@ -126,6 +126,9 @@ function saggar_product_entry(WC_Product_Variable $product): array
                 }
                 $key = $view === 'hero' ? 'large' : $view;
                 $images[$glaze][$key] = (string) wp_get_attachment_image_url($ids[$view], 'woocommerce_single');
+                if ($view === 'hero') {
+                    $images[$glaze]['large_srcset'] = (string) wp_get_attachment_image_srcset($ids[$view], 'full');
+                }
                 $images[$glaze][$view === 'hero' ? 'thumb' : "{$view}_thumb"] = (string) wp_get_attachment_image_url($ids[$view], 'woocommerce_gallery_thumbnail');
             }
         }
@@ -272,6 +275,9 @@ function saggar_picture(string $name, string $alt, array $args = []): string
     );
 }
 
+const SAGGAR_CARD_SIZES = '(max-width: 639px) 72vw, (max-width: 1199px) 36vw, 25vw';
+const SAGGAR_STAGE_SIZES = '(max-width: 899px) 100vw, 50vw';
+
 function saggar_product_image(array $item, string $glaze, string $size, array $args = []): string
 {
     $src = $item['images'][$glaze][$size] ?? '';
@@ -279,17 +285,19 @@ function saggar_product_image(array $item, string $glaze, string $size, array $a
         return saggar_draw($item['slug'], $glaze, ['class' => 'pot--live']);
     }
     $dimension = str_ends_with($size, 'thumb') ? 100 : 800;
+    $srcset = $item['images'][$glaze]["{$size}_srcset"] ?? '';
+    $responsive = $srcset === '' ? '' : sprintf(" srcset='%s' sizes='%s'", esc_attr($srcset), esc_attr($args['sizes'] ?? SAGGAR_CARD_SIZES));
     return sprintf(
-        "<img class='%s' src='%s' width='%d' height='%d' alt='%s' loading='%s' decoding='async'%s data-live-img='%s' data-slug='%s'>",
+        "<img class='%s' src='%s'%s width='%d' height='%d' alt='%s' loading='%s' decoding='async'%s%s>",
         esc_attr($args['class'] ?? ''),
         esc_url($src),
+        $responsive,
         $dimension,
         $dimension,
         esc_attr($args['alt'] ?? saggar_view_alt($item, $glaze, $size === 'top' || $size === 'detail' ? $size : 'hero')),
         ($args['eager'] ?? false) ? 'eager' : 'lazy',
         ($args['eager'] ?? false) ? " fetchpriority='high'" : '',
-        esc_attr($size),
-        esc_attr($item['slug'])
+        ($args['live'] ?? true) ? sprintf(" data-live-img='%s' data-slug='%s'", esc_attr($size), esc_attr($item['slug'])) : ''
     );
 }
 
