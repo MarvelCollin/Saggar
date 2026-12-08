@@ -2362,6 +2362,46 @@ main.page {
   will-change: transform;
 }
 
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bleed {
+      view-timeline: --bleed block;
+    }
+
+    .bleed img {
+      animation: bleed-drift linear both;
+      animation-timeline: --bleed;
+    }
+
+    [data-float] img,
+    [data-float] svg {
+      animation: hero-float linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+@keyframes bleed-drift {
+  from {
+    transform: translateY(0%);
+  }
+
+  to {
+    transform: translateY(-16%);
+  }
+}
+
+@keyframes hero-float {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(18vh);
+  }
+}
+
 @media (max-width: 899px) {
   .kiln3d__view {
     aspect-ratio: 4 / 5;

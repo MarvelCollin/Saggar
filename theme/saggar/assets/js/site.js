@@ -317,7 +317,8 @@
 
   const parallax = Array.from(document.querySelectorAll("[data-parallax] img"));
   const floaters = Array.from(document.querySelectorAll("[data-float]"));
-  if (!reduced && (parallax.length || floaters.length)) {
+  const scrollTimelines = window.CSS && CSS.supports("animation-timeline: view()");
+  if (!reduced && !scrollTimelines && (parallax.length || floaters.length)) {
     let queued = false;
     let view = window.innerHeight;
     let frames = [];
