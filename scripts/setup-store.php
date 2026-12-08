@@ -11,6 +11,7 @@ $store_options = [
     'woocommerce_dimension_unit'       => 'cm',
     'woocommerce_calc_taxes'           => 'yes',
     'woocommerce_prices_include_tax'   => 'yes',
+    'woocommerce_tax_round_at_subtotal' => 'yes',
     'woocommerce_tax_display_shop'     => 'incl',
     'woocommerce_tax_display_cart'     => 'incl',
     'woocommerce_tax_based_on'         => 'shipping',
