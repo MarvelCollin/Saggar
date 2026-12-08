@@ -410,8 +410,29 @@
     });
   }
 
+  function markSold(form) {
+    const product = data && state.shape ? data.products[state.shape] : null;
+    const group = form.querySelector("[data-tiles]");
+    if (!product || !group) return;
+    const sizeSelect = form.querySelector('select[name="attribute_pa_size"]');
+    const size = sizeSelect ? sizeSelect.value : "";
+    group.querySelectorAll(".tile").forEach((tile) => {
+      const rows = product.glazes[tile.dataset.glaze] || {};
+      const left = size ? (rows[size] ? rows[size].stock : 0) : Object.values(rows).reduce((sum, row) => sum + row.stock, 0);
+      const sold = left < 1;
+      tile.classList.toggle("is-sold", sold);
+      const note = tile.querySelector(".tile__sold");
+      if (note) note.textContent = sold ? say("tileSold", {}) : "";
+    });
+  }
+
+  document.querySelectorAll(".variations_form").forEach(markSold);
+
   if (window.jQuery) {
+    window.jQuery(".variations_form").on("change", 'select[name="attribute_pa_size"]', (event) => markSold(event.delegateTarget));
     window.jQuery(".variations_form").on("found_variation", (event, variation) => {
+      const quantity = event.target.querySelector(".quantity");
+      if (quantity) quantity.hidden = !variation.is_in_stock;
       const price = document.querySelector("[data-buybar-price]");
       if (price && variation.price_html) price.innerHTML = variation.price_html;
       const glaze = variation.attributes && variation.attributes.attribute_pa_glaze;
@@ -420,6 +441,10 @@
         if (group) setTiles(group, glaze);
         chooseGlaze(glaze);
       }
+    });
+    window.jQuery(".variations_form").on("reset_data", (event) => {
+      const quantity = event.target.querySelector(".quantity");
+      if (quantity) quantity.hidden = false;
     });
   }
 })();

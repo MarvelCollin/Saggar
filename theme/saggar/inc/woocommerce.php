@@ -1,17 +1,20 @@
 <?php
 
-function saggar_glaze_tiles(string $active, string $base_url, string $param = 'attribute_pa_glaze'): string
+function saggar_glaze_tiles(string $active, string $base_url, string $param = 'attribute_pa_glaze', array $sold = []): string
 {
     $html = '<div class="tiles" data-tiles aria-label="' . esc_attr__('Glaze', 'saggar') . '">';
     foreach (SAGGAR_GLAZES as $slug => $glaze) {
+        $is_sold = in_array($slug, $sold, true);
         $html .= sprintf(
-            '<a class="tile%s" href="%s" data-glaze="%s"%s><span class="tile__chip" style="%s" aria-hidden="true"></span><span class="tile__name">%s</span></a>',
+            '<a class="tile%s%s" href="%s" data-glaze="%s"%s><span class="tile__chip" style="%s" aria-hidden="true"></span><span class="tile__name">%s</span><span class="tile__sold screen-reader-text">%s</span></a>',
             $slug === $active ? ' is-active' : '',
+            $is_sold ? ' is-sold' : '',
             esc_url(add_query_arg($param, $slug, $base_url)),
             esc_attr($slug),
             $slug === $active ? ' aria-current="true"' : '',
             esc_attr(saggar_glaze_style($slug)),
-            esc_html($glaze['name'])
+            esc_html($glaze['name']),
+            $is_sold ? esc_html__('(sold out)', 'saggar') : ''
         );
     }
     return $html . '</div>';
@@ -44,7 +47,9 @@ add_action('woocommerce_before_variations_form', function () {
     }
     $chosen = saggar_request_glaze('attribute_pa_glaze', $product->get_default_attributes()['pa_glaze'] ?? 'celadon');
     echo '<p class="form__label" id="glaze-label">' . esc_html__('Glaze', 'saggar') . '</p>';
-    echo saggar_glaze_tiles($chosen, get_permalink($product->get_id()));
+    $item = saggar_catalog()[$product->get_slug()] ?? null;
+    $sold = $item ? array_keys(array_filter($item['glazes'], fn($rows) => array_sum(array_column($rows, 'stock')) < 1)) : [];
+    echo saggar_glaze_tiles($chosen, get_permalink($product->get_id()), 'attribute_pa_glaze', $sold);
 });
 
 add_filter('woocommerce_dropdown_variation_attribute_options_args', function (array $args) {

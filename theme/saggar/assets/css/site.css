@@ -1002,6 +1002,19 @@ figcaption {
   color: var(--ink);
 }
 
+.tile.is-sold .tile__chip {
+  opacity: 0.4;
+  background-image: linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) calc(50% - 1px), var(--ink) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+.tile.is-sold .tile__name {
+  text-decoration: line-through;
+}
+
+.quantity[hidden] {
+  display: none !important;
+}
+
 .tile.is-active .tile__chip {
   transform: translateY(-6px);
 }
