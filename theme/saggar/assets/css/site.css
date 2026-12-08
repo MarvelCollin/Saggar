@@ -1665,6 +1665,13 @@ table.variations select {
   font-weight: 400;
 }
 
+.product__sample {
+  padding: 10px 14px;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  font-size: var(--step-small);
+}
+
 .product__reviews .commentlist {
   list-style: none;
   padding: 0;
@@ -1833,6 +1840,24 @@ table.variations select {
 .woocommerce-message .button,
 .woocommerce-info .button {
   min-height: 44px;
+}
+
+.wc-block-components-notice-banner,
+.wc-block-components-notice-banner .wc-block-components-notice-banner__content {
+  background: var(--plinth) !important;
+  color: var(--ink) !important;
+  border-color: var(--plinth) !important;
+}
+
+.wc-block-components-notice-banner > svg {
+  fill: var(--bg) !important;
+  background: var(--ink) !important;
+}
+
+.wc-block-components-notice-banner .wc-block-components-button.is-link,
+.wc-block-components-notice-banner__dismiss svg {
+  color: var(--ink) !important;
+  fill: var(--ink) !important;
 }
 
 main.page {

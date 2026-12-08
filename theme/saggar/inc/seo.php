@@ -165,3 +165,14 @@ add_action('wp_footer', function () {
     ];
     printf('<script type="application/ld+json">%s</script>' . "\n", wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 });
+
+add_filter('woocommerce_structured_data_product', function (array $markup) {
+    unset($markup['review'], $markup['aggregateRating']);
+    return $markup;
+});
+
+add_action('init', function () {
+    if (function_exists('WC') && isset(WC()->structured_data)) {
+        remove_action('woocommerce_review_meta', [WC()->structured_data, 'generate_review_data'], 20);
+    }
+}, 20);

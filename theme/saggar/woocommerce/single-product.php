@@ -73,7 +73,10 @@ while (have_posts()) :
                     </section>
                 <?php endif; ?>
                 <?php if (comments_open()) : ?>
-                    <div class="product__reviews" data-rise><?php comments_template(); ?></div>
+                    <div class="product__reviews" data-rise>
+                        <p class="product__sample"><?php esc_html_e('Saggar is a demo store, so any review shown here is a sample written for the portfolio, not from a real buyer.', 'saggar'); ?></p>
+                        <?php comments_template(); ?>
+                    </div>
                 <?php endif; ?>
             </article>
         </div>
