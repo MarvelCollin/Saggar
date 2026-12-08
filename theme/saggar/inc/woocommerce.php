@@ -181,9 +181,10 @@ function saggar_order_post_note(WC_Order $order): string
 {
     $uk = $order->get_shipping_country() === 'GB' || ($order->get_shipping_country() === '' && $order->get_billing_country() === 'GB');
     if ($order->has_status('on-hold')) {
+        $clears = $order->get_payment_method() === 'bacs' ? __('your bank transfer clears', 'saggar') : __('your payment clears', 'saggar');
         return $uk
-            ? sprintf(__('Your pot is posted the working day your bank transfer clears, by Royal Mail Tracked 48, and is with you %d working days later. The tracking number comes by email.', 'saggar'), (int) saggar_setting('uk_days'))
-            : __('Your pot is posted the working day your bank transfer clears, tracked all the way. The tracking number comes by email.', 'saggar');
+            ? sprintf(__('Your pot is posted the working day %1$s, by Royal Mail Tracked 48, and is with you %2$d working days later. The tracking number comes by email.', 'saggar'), $clears, (int) saggar_setting('uk_days'))
+            : sprintf(__('Your pot is posted the working day %s, tracked all the way. The tracking number comes by email.', 'saggar'), $clears);
     }
     $created = $order->get_date_created();
     $eta = saggar_eta($created ? $created->getTimestamp() : null);
