@@ -264,3 +264,21 @@ add_filter('script_loader_tag', function (string $tag, string $handle): string {
     }
     return $script->get_updated_html();
 }, 10, 2);
+
+function saggar_whole_basket_vat(WC_Cart $cart, int $rate_id): float
+{
+    $taxes = $cart->get_taxes();
+    return wc_round_tax_total($taxes[$rate_id] ?? 0);
+}
+
+add_filter('woocommerce_cart_tax_totals', function (array $totals, WC_Cart $cart): array {
+    foreach ($totals as $total) {
+        $total->amount = saggar_whole_basket_vat($cart, (int) $total->tax_rate_id);
+        $total->formatted_amount = wc_price($total->amount);
+    }
+    return $totals;
+}, 10, 2);
+
+add_action('woocommerce_after_calculate_totals', function (WC_Cart $cart) {
+    $cart->set_total_tax(wc_round_tax_total(array_sum($cart->get_taxes())));
+});
