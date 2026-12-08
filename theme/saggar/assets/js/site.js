@@ -221,20 +221,6 @@
     if (match) state.shape = match.slug;
   }
 
-  const menuLinks = document.querySelectorAll(".menu__link[data-shape]");
-  menuLinks.forEach((link) => {
-    const show = () => {
-      const stageImg = stage ? stage.querySelector("img[data-live-img]") : null;
-      if (!stageImg || stageImg.dataset.slug === link.dataset.shape) return;
-      state.shape = link.dataset.shape;
-      stageImg.dataset.slug = state.shape;
-      swapImage(stageImg);
-      writeCaption();
-    };
-    link.addEventListener("mouseenter", show);
-    link.addEventListener("focus", show);
-  });
-
   if (!reduced && "IntersectionObserver" in window) {
     document.documentElement.classList.add("rise-ready");
     const risers = document.querySelectorAll("[data-rise]");
