@@ -3142,3 +3142,27 @@ main.page {
   height: 100%;
   object-fit: cover;
 }
+
+.basket-empty {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  max-width: 34rem;
+  padding: 24px 0 64px;
+}
+
+.basket-empty__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-head);
+}
+
+.basket-empty__text {
+  margin: 0;
+  font-size: var(--step-body);
+  color: var(--muted);
+}
+
+.eta-banner:has(+ .wp-block-woocommerce-cart .wp-block-woocommerce-empty-cart-block) {
+  display: none;
+}

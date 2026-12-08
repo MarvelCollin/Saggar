@@ -282,3 +282,49 @@ add_filter('woocommerce_cart_tax_totals', function (array $totals, WC_Cart $cart
 add_action('woocommerce_after_calculate_totals', function (WC_Cart $cart) {
     $cart->set_total_tax(wc_round_tax_total(array_sum($cart->get_taxes())));
 });
+
+function saggar_empty_basket_message(): string
+{
+    $firing = saggar_firing();
+    $left = saggar_pieces_left();
+    $shelf = $left > 0
+        ? sprintf(_n('%1$d piece from Firing %2$d is still on the shelf.', '%1$d pieces from Firing %2$d are still on the shelf.', $left, 'saggar'), $left, $firing['number'])
+        : sprintf(__('Firing %d has sold out.', 'saggar'), $firing['number']);
+    return $shelf . ' ' . sprintf(__('Firing %1$d opens on %2$s.', 'saggar'), $firing['next'], $firing['next_on']);
+}
+
+function saggar_empty_basket(): string
+{
+    ob_start();
+    ?>
+    <section class="basket-empty" aria-labelledby="basket-empty-title">
+        <h2 id="basket-empty-title" class="basket-empty__title"><?php esc_html_e('Nothing in your basket yet', 'saggar'); ?></h2>
+        <p class="basket-empty__text"><?php echo esc_html(saggar_empty_basket_message()); ?></p>
+        <a class="pill" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><?php esc_html_e('See the shelf', 'saggar'); ?> <span aria-hidden="true">↗</span></a>
+    </section>
+    <?php
+    return (string) ob_get_clean();
+}
+
+add_filter('pre_render_block', function ($pre, array $block) {
+    if ($pre !== null || is_admin() || ($block['blockName'] ?? '') !== 'woocommerce/cart' || !function_exists('WC') || !WC()->cart || !WC()->cart->is_empty()) {
+        return $pre;
+    }
+    return saggar_empty_basket();
+}, 10, 2);
+
+add_filter('render_block_woocommerce/empty-cart-block', function (string $html): string {
+    if (!preg_match('/^\s*(<div\s[^>]*>)/', $html, $open)) {
+        return $html;
+    }
+    return $open[1] . saggar_empty_basket() . '</div>';
+});
+
+add_action('wp_enqueue_scripts', function () {
+    if (is_cart() && WC()->cart && WC()->cart->is_empty()) {
+        foreach (['wc-cart', 'selectWoo', 'wc-country-select', 'wc-address-i18n'] as $handle) {
+            wp_dequeue_script($handle);
+        }
+    }
+}, 30);
+
