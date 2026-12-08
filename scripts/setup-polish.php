@@ -20,6 +20,7 @@ $options = [
     'woocommerce_email_font_family'            => 'Georgia',
     'woocommerce_email_header_image'           => get_theme_file_uri('assets/media/email-header.png'),
     'woocommerce_email_footer_text'            => 'Saggar, {store_address}<br>A demo store built as a portfolio project; no real orders are taken.',
+    'blogdescription'                          => 'Stoneware by the firing, from one kiln in Longton',
     'date_format'                              => 'j F Y',
     'time_format'                              => 'H:i',
     'start_of_week'                            => 1,
@@ -103,6 +104,8 @@ if ($legal) {
         ]);
     }
 }
+
+wp_update_post(['ID' => wc_get_page_id('cart'), 'post_title' => 'Basket']);
 
 deactivate_plugins(['woocommerce-paypal-payments/woocommerce-paypal-payments.php', 'woocommerce-gateway-stripe/woocommerce-gateway-stripe.php']);
 WP_CLI::log("Polish applied, terms page {$terms_id}");

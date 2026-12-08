@@ -169,7 +169,8 @@ foreach ($catalog as $slug => [$title, $cat, $sizes, $short, $weight]) {
     $lines[] = "";
 }
 
-file_put_contents('/scripts/catalog.md', implode("\n", $lines) . "\n");
+wp_mkdir_p('/scripts/out');
+file_put_contents('/scripts/out/catalog.md', implode("\n", $lines) . "\n");
 
 $coupon_id = wc_get_coupon_id_by_code('firstsaturday');
 $coupon = new WC_Coupon($coupon_id ?: 0);
