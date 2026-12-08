@@ -338,6 +338,23 @@ function saggar_product_image(array $item, string $glaze, string $size, array $a
     );
 }
 
+function saggar_hero_pot(): string
+{
+    $file = 'assets/media/hero-jug-640.webp';
+    if (!file_exists(get_theme_file_path($file))) {
+        return saggar_draw('pouring-jug', 'shino');
+    }
+    [$width, $height] = getimagesize(get_theme_file_path($file));
+    return sprintf(
+        "<img src='%s' srcset='%s 360w, %s 640w' sizes='(min-width: 640px) 22vw, 140px' width='%d' height='%d' alt='' decoding='async' fetchpriority='low'>",
+        esc_url(get_theme_file_uri($file)),
+        esc_url(get_theme_file_uri('assets/media/hero-jug-360.webp')),
+        esc_url(get_theme_file_uri($file)),
+        $width,
+        $height
+    );
+}
+
 function saggar_credits_html(bool $all = true): string
 {
     $file = get_theme_file_path('assets/media/credits.json');

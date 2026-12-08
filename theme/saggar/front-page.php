@@ -22,7 +22,7 @@ $tiles_for = [
             <span class="hero__right"><?php esc_html_e('by the firing', 'saggar'); ?></span>
         </h1>
         <p class="hero__firing" aria-hidden="true"><?php echo esc_html(sprintf(__('Firing %d', 'saggar'), $firing['number'])); ?></p>
-        <div class="hero__pot" aria-hidden="true" data-float><?php echo saggar_draw('pouring-jug', 'shino'); ?></div>
+        <div class="hero__pot" aria-hidden="true" data-float><?php echo saggar_hero_pot(); ?></div>
         <span class="rule rule--hero" aria-hidden="true"></span>
         <figure class="hero__photo">
             <?php echo saggar_picture('albion-works-kilns', __('Bottle kilns at the Albion Works, Longton', 'saggar'), ['sizes' => '100vw', 'eager' => true]); ?>

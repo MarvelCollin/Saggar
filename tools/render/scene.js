@@ -165,6 +165,7 @@ function stage(pot) {
   floor.material.map.repeat.set(1 / (s * 6), 1 / (s * 6));
   floor.material.map.needsUpdate = true;
   floor.position.set(0, -0.0002, -s * 2);
+  floor.name = 'floor';
   const key = new THREE.RectAreaLight('#fff1e2', 7, s * 6, s * 4.5);
   key.position.set(-s * 4.2, s * 5.2, s * 3.2);
   key.lookAt(0, s * 0.4, 0);
@@ -301,6 +302,33 @@ window.renderPot = async ({ shape, glaze, views = ['hero', 'top', 'detail'], siz
     out[`${view}Ms`] = Math.round(performance.now() - v0);
   }
   out.paintMs = Math.round(painted);
+  return out;
+};
+
+window.renderCutout = async ({ shape, glaze, view = 'hero', size = 1200, samples = 256 }) => {
+  if (!state.renderer) await setup(size, size);
+  clearScene();
+  const pot = buildPot(shape, glaze);
+  const fit = stage(pot);
+  state.scene.remove(state.scene.getObjectByName('floor'));
+  aim(view, shape, fit);
+  const backdrop = state.scene.background;
+  const out = {};
+  let first = true;
+  for (const [key, colour] of [['black', '#000000'], ['white', '#ffffff']]) {
+    state.scene.background = new THREE.Color(colour);
+    state.scene.backgroundIntensity = 1;
+    state.tracer.maxSamples = samples;
+    if (first) {
+      await state.tracer.setScene(state.scene, state.camera);
+      first = false;
+    } else {
+      state.tracer.updateEnvironment();
+    }
+    out[key] = await settle(state.tracer);
+  }
+  state.scene.background = backdrop;
+  state.scene.backgroundIntensity = 0.55;
   return out;
 };
 

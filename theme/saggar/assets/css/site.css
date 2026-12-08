@@ -342,8 +342,11 @@ button.button {
   transform: rotate(-14deg);
 }
 
-.hero__pot svg {
+.hero__pot svg,
+.hero__pot img {
+  display: block;
   width: 100%;
+  height: auto;
 }
 
 .rule--hero {

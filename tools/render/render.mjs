@@ -28,6 +28,15 @@ page.on('console', (m) => (m.type() === 'error' || m.type() === 'warn') && conso
 await page.goto(base, { waitUntil: 'networkidle0' });
 await page.waitForFunction(() => window.renderReady === true, { timeout: 60000 });
 const info = await page.evaluate(() => ({ shapes: window.renderInfo.shapes, glazes: window.renderInfo.glazes }));
+const cutout = arg('cutout', '');
+if (cutout) {
+  const [shape, glaze] = cutout.split(':');
+  const result = await page.evaluate((job) => window.renderCutout(job), { shape, glaze, size, samples });
+  for (const key of ['black', 'white']) writeFileSync(path.join(outDir, `${shape}-${glaze}-cutout-${key}.png`), Buffer.from(result[key].split(',')[1], 'base64'));
+  console.log('cutout', shape, glaze);
+  await browser.close();
+  process.exit(0);
+}
 const shapes = arg('shapes', info.shapes.join(',')).split(',');
 const glazes = arg('glazes', info.glazes.join(',')).split(',');
 for (const shape of shapes)
