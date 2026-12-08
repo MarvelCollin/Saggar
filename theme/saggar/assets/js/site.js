@@ -469,6 +469,32 @@
     checkCountry();
   }
 
+  const checkoutBlock = document.querySelector(".wp-block-woocommerce-checkout");
+  if (checkoutBlock && window.wp && window.wp.data) {
+    const validation = () => window.wp.data.select("wc/store/validation");
+    const clearOptionalState = () => {
+      const store = validation();
+      if (!store) return;
+      ["shipping-state", "billing-state", "shipping_state", "billing_state"].forEach((key) => {
+        if (!store.getValidationError(key)) return;
+        const input = checkoutBlock.querySelector(`#${key.replace("_", "-")}`);
+        if (input && !input.required && input.value.trim() === "") window.wp.data.dispatch("wc/store/validation").clearValidationError(key);
+      });
+    };
+    window.wp.data.subscribe(clearOptionalState);
+    checkoutBlock.addEventListener(
+      "click",
+      (event) => {
+        if (!event.target.closest(".wc-block-components-checkout-place-order-button")) return;
+        clearOptionalState();
+        const store = validation();
+        if (!store || !store.hasValidationErrors()) return;
+        checkoutBlock.querySelectorAll(".wc-block-components-address-card__edit[aria-expanded=\"false\"]").forEach((edit) => edit.click());
+      },
+      true
+    );
+  }
+
   if (window.jQuery) {
     window.jQuery(".variations_form").on("change", 'select[name="attribute_pa_size"]', (event) => markSold(event.delegateTarget));
     window.jQuery(".variations_form").on("found_variation", (event, variation) => {
