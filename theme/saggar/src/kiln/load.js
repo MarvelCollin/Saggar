@@ -3,7 +3,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 
 export async function loadModel(url, data) {
   const loader = new GLTFLoader();
-  if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(2);
+  if (typeof document !== 'undefined' && MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(2);
   loader.setMeshoptDecoder(MeshoptDecoder);
   const buffer = data ? await data : null;
   if (!buffer) return loader.loadAsync(url);

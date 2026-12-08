@@ -6,6 +6,22 @@
   const lower = (s) => s.toLowerCase();
   const say = (key, values) => ((data && data.text && data.text[key]) || key).replace(/\{(\w+)\}/g, (_, k) => (k in values ? values[k] : ""));
 
+  let lastScroll = 0;
+  window.addEventListener("scroll", () => (lastScroll = performance.now()), { passive: true });
+  const idleThen = (fn) => (window.requestIdleCallback || ((cb) => window.setTimeout(cb, 50)))(fn, { timeout: 1000 });
+  const whenStill = (fn, quiet = 300) => {
+    const check = () => {
+      const wait = quiet - (performance.now() - lastScroll);
+      if (wait > 0) window.setTimeout(check, wait + 20);
+      else idleThen(() => (performance.now() - lastScroll < quiet ? check() : fn()));
+    };
+    check();
+  };
+  const afterLoad = (fn) => {
+    if (document.readyState === "complete") fn();
+    else window.addEventListener("load", fn, { once: true });
+  };
+
   const state = {
     glaze: stage ? stage.dataset.glaze || "celadon" : "celadon",
     shape: null,
@@ -330,28 +346,26 @@
       (navigator.hardwareConcurrency || 8) <= 4 ||
       (navigator.deviceMemory || 8) <= 4;
     const model = lite ? kilnFigure.dataset.kilnModelLite : kilnFigure.dataset.kilnModel;
+    const offThread = "transferControlToOffscreen" in HTMLCanvasElement.prototype && "Worker" in window;
+    const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
     let mounted = false;
-    let lastScroll = 0;
-    window.addEventListener("scroll", () => (lastScroll = performance.now()), { passive: true });
-    const whenQuiet = (fn) => {
-      const quiet = performance.now() - lastScroll;
-      if (quiet < 250) window.setTimeout(() => whenQuiet(fn), 260 - quiet);
-      else fn();
-    };
     const mount = () => {
       if (mounted) return;
       mounted = true;
-      const modelData = fetch(model).then((response) => (response.ok ? response.arrayBuffer() : null)).catch(() => null);
-      new Promise(whenQuiet)
-        .then(() => import(kilnFigure.dataset.kilnModule))
-        .then(({ mountKiln }) => mountKiln(kilnFigure, { model, modelData, glazes: data ? data.glazes : null, glaze: state.glaze, lite }))
+      import(kilnFigure.dataset.kilnModule)
+        .then(({ mountKiln }) => mountKiln(kilnFigure, { model, glazes: data ? data.glazes : null, glaze: state.glaze, lite }))
         .then((kiln) => {
           kilnFigure.querySelector(".kiln3d__poster img").setAttribute("aria-hidden", "true");
+          kiln.setGlaze(state.glaze);
           document.addEventListener("saggar:glaze", (event) => kiln.setGlaze(event.detail.glaze));
         })
         .catch(() => kilnFigure.classList.add("is-static"));
     };
     const watch = () => {
+      if (offThread) {
+        idleThen(mount);
+        return;
+      }
       const near = new IntersectionObserver(
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -361,7 +375,6 @@
         { rootMargin: "150% 0px" }
       );
       near.observe(kilnFigure);
-      const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
       window.setTimeout(() => idle(mount, { timeout: 4000 }), 2500);
     };
     if (document.readyState === "complete") watch();

@@ -588,6 +588,7 @@ figcaption {
 
 .kiln3d.is-live .kiln3d__poster img {
   opacity: 0;
+  transition-delay: 0.2s;
 }
 
 .kiln3d__canvas {
@@ -596,6 +597,12 @@ figcaption {
   height: 100%;
   cursor: grab;
   touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+.kiln3d.is-live .kiln3d__canvas {
+  opacity: 1;
 }
 
 .kiln3d__canvas:active {

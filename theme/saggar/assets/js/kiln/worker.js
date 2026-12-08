@@ -1,0 +1,1 @@
+import{a as n,b as r}from"./chunk-XXVQUH75.js";import"./chunk-5AFMPKQH.js";var s=null;self.onmessage=async({data:e})=>{if(e.type!=="init"){s&&r(s,e);return}try{let l=fetch(e.model).then(t=>t.ok?t.arrayBuffer():null).catch(()=>null);s=await n(e.canvas,{...e,modelData:l}),self.postMessage({type:"ready"})}catch(l){self.postMessage({type:"failed",reason:String(l?.message||l)})}};

@@ -9,7 +9,7 @@ rmSync(outdir, { recursive: true, force: true });
 mkdirSync(outdir, { recursive: true });
 rmSync(path.join(root, 'theme/saggar/assets/js/kiln.js'), { force: true });
 await build({
-  entryPoints: [path.join(root, 'theme/saggar/src/kiln/kiln.js')],
+  entryPoints: ['kiln.js', 'worker.js'].map((file) => path.join(root, 'theme/saggar/src/kiln', file)),
   bundle: true,
   splitting: true,
   format: 'esm',
