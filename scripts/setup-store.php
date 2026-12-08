@@ -279,5 +279,7 @@ if ($sample_page) {
     wp_delete_post($sample_page->ID, true);
 }
 
+global $wp_rewrite;
+$wp_rewrite->set_permalink_structure('/%postname%/');
 flush_rewrite_rules();
 echo "Store set up\n";
