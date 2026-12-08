@@ -106,3 +106,5 @@ if ($legal) {
 
 deactivate_plugins(['woocommerce-paypal-payments/woocommerce-paypal-payments.php', 'woocommerce-gateway-stripe/woocommerce-gateway-stripe.php']);
 WP_CLI::log("Polish applied, terms page {$terms_id}");
+
+require __DIR__ . '/setup-icon.php';
