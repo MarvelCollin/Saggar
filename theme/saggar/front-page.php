@@ -117,7 +117,16 @@ $tiles_for = [
             <span class="rule rule--collage" aria-hidden="true"></span>
             <?php foreach ($tiles_for as $slug => $spot) : ?>
                 <figure class="collage__item collage__item--<?php echo esc_attr($spot['size']); ?>" style="--x:<?php echo esc_attr($spot['left']); ?>;--y:<?php echo esc_attr($spot['top']); ?>" data-rise>
-                    <span class="testtile" style="<?php echo esc_attr(saggar_glaze_style($slug)); ?>" aria-hidden="true"></span>
+                    <span class="testtile" style="<?php echo esc_attr(saggar_glaze_style($slug)); ?>" aria-hidden="true"><?php
+                    $surface = $catalog['mug']['images'][$slug]['detail'] ?? '';
+                    if ($surface) {
+                        printf(
+                            '<img src="%1$s" srcset="%1$s 300w, %2$s 600w" sizes="(min-width: 900px) 21vw, 40vw" width="300" height="300" alt="" loading="lazy" decoding="async">',
+                            esc_url(str_replace('-800x800.', '-300x300.', $surface)),
+                            esc_url(str_replace('-800x800.', '-600x600.', $surface))
+                        );
+                    }
+                    ?></span>
                     <figcaption><?php echo esc_html(sprintf(__('%s test tile', 'saggar'), SAGGAR_GLAZES[$slug]['name'])); ?></figcaption>
                 </figure>
             <?php endforeach; ?>

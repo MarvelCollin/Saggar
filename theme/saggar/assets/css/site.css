@@ -858,6 +858,25 @@ figcaption {
   background: var(--c-raw);
 }
 
+.testtile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(2.3);
+  transform-origin: 46% 80%;
+}
+
+.testtile::before,
+.testtile::after {
+  z-index: 1;
+}
+
+.testtile:has(img)::after {
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--c-shade) 70%, transparent), inset 0 10px 14px -10px rgb(0 0 0 / 0.45);
+}
+
 .collage__item:hover .testtile {
   transform: rotate(-4deg) translateY(-6px);
 }
