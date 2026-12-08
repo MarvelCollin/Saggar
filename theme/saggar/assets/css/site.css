@@ -1155,6 +1155,30 @@ figcaption {
   gap: 0;
 }
 
+.visit__where {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.visit__where div {
+  display: grid;
+  grid-template-columns: 9ch 1fr;
+  gap: 12px;
+}
+
+.visit__where dt {
+  color: var(--muted);
+  font-size: var(--step-small);
+  text-transform: uppercase;
+}
+
+.visit__where dd {
+  margin: 0;
+}
+
 .visit details + details {
   margin-top: 4px;
 }

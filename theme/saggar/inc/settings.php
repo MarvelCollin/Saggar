@@ -361,3 +361,13 @@ function saggar_settings_page(): void
     </div>
     <?php
 }
+
+function saggar_next_open_day(): string
+{
+    $today = new DateTimeImmutable('today', wp_timezone());
+    $day = $today->modify('first saturday of this month');
+    if ($day < $today) {
+        $day = $today->modify('first saturday of next month');
+    }
+    return wp_date(__('l j F', 'saggar'), $day->getTimestamp());
+}

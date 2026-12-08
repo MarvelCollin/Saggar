@@ -177,6 +177,11 @@ $tiles_for = [
         <div class="visit__row">
             <p class="label"><?php esc_html_e('(Before you order)', 'saggar'); ?></p>
             <div class="visit__faq" data-rise>
+                <dl class="visit__where">
+                    <div><dt><?php esc_html_e('Where', 'saggar'); ?></dt><dd><?php echo esc_html(implode(', ', [saggar_setting('studio_street'), saggar_setting('studio_town'), saggar_setting('studio_postcode')])); ?></dd></div>
+                    <div><dt><?php esc_html_e('When', 'saggar'); ?></dt><dd><?php echo esc_html(sprintf(__('First Saturday of the month, %s', 'saggar'), saggar_setting('open_hours'))); ?></dd></div>
+                    <div><dt><?php esc_html_e('Next', 'saggar'); ?></dt><dd><?php echo esc_html(saggar_next_open_day()); ?></dd></div>
+                </dl>
                 <?php foreach ((array) saggar_setting('faq') as ['q' => $q, 'a' => $a]) : ?>
                     <details>
                         <summary><?php echo esc_html($q); ?></summary>
