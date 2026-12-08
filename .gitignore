@@ -4,3 +4,4 @@ node_modules/
 media-src/*.webm
 scripts/out/
 tools/kiln/out/
+tools/render/out/
