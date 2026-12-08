@@ -9,8 +9,11 @@ $catalog = saggar_catalog();
 $current = get_queried_object();
 $current_slug = $current instanceof WP_Term ? $current->slug : '';
 $shop_url = wc_get_page_permalink('shop');
-$categories = get_terms(['taxonomy' => 'product_cat', 'parent' => (int) get_term_by('slug', 'firing-31', 'product_cat')->term_id, 'hide_empty' => true, 'orderby' => 'term_order']);
-$heading = $current instanceof WP_Term && $current_slug !== 'firing-31' ? sprintf(__('%1$s from Firing %2$d', 'saggar'), $current->name, saggar_firing()['number']) : sprintf(__('Firing %d, the whole shelf', 'saggar'), saggar_firing()['number']);
+$firing_slug = 'firing-' . saggar_firing()['number'];
+$firing_term = get_term_by('slug', $firing_slug, 'product_cat');
+$categories = $firing_term ? get_terms(['taxonomy' => 'product_cat', 'parent' => (int) $firing_term->term_id, 'hide_empty' => true, 'orderby' => 'term_order']) : [];
+$categories = is_wp_error($categories) ? [] : $categories;
+$heading = $current instanceof WP_Term && $current_slug !== $firing_slug ? sprintf(__('%1$s from Firing %2$d', 'saggar'), $current->name, saggar_firing()['number']) : sprintf(__('Firing %d, the whole shelf', 'saggar'), saggar_firing()['number']);
 ?>
 <main id="main" class="shelf">
     <section class="shelf__head" aria-labelledby="shop-title">
@@ -23,7 +26,7 @@ $heading = $current instanceof WP_Term && $current_slug !== 'firing-31' ? sprint
 
     <form class="filters" method="get" action="<?php echo esc_url($current instanceof WP_Term ? get_term_link($current) : $shop_url); ?>">
         <nav class="filters__group" aria-label="<?php esc_attr_e('Shape', 'saggar'); ?>">
-            <a href="<?php echo esc_url(add_query_arg($filtered ? ['filter_glaze' => $glaze] : [], $shop_url)); ?>"<?php echo $current_slug === '' || $current_slug === 'firing-31' ? ' aria-current="page"' : ''; ?>><?php esc_html_e('All shapes', 'saggar'); ?></a>
+            <a href="<?php echo esc_url(add_query_arg($filtered ? ['filter_glaze' => $glaze] : [], $shop_url)); ?>"<?php echo $current_slug === '' || $current_slug === $firing_slug ? ' aria-current="page"' : ''; ?>><?php esc_html_e('All shapes', 'saggar'); ?></a>
             <?php foreach ($categories as $category) : ?>
                 <a href="<?php echo esc_url(add_query_arg($filtered ? ['filter_glaze' => $glaze] : [], get_term_link($category))); ?>"<?php echo $current_slug === $category->slug ? ' aria-current="page"' : ''; ?>><?php echo esc_html($category->name); ?></a>
             <?php endforeach; ?>
@@ -57,6 +60,19 @@ $heading = $current instanceof WP_Term && $current_slug !== 'firing-31' ? sprint
                 $slug = get_post_field('post_name');
                 $item = $catalog[$slug] ?? null;
                 if (!$item) {
+                    $simple = wc_get_product(get_the_ID());
+                    if (!$simple || ($filtered && $simple->is_type('variable'))) {
+                        continue;
+                    }
+                    ?>
+                    <li class="card" data-rise>
+                        <a class="card__link" href="<?php the_permalink(); ?>">
+                            <span class="card__field card__field--photo"><?php echo $simple->get_image('woocommerce_single', ['loading' => $index++ < 4 ? 'eager' : 'lazy']); ?></span>
+                            <span class="card__line"><span class="card__name"><?php the_title(); ?></span><span class="card__price"><?php echo wp_kses_post($simple->get_price_html()); ?></span></span>
+                            <span class="card__note"><?php echo $simple->is_in_stock() ? esc_html__('In stock', 'saggar') : esc_html__('sold out', 'saggar'); ?></span>
+                        </a>
+                    </li>
+                    <?php
                     continue;
                 }
                 $in_glaze = $item['glazes'][$glaze] ?? [];
@@ -72,6 +88,15 @@ $heading = $current instanceof WP_Term && $current_slug !== 'firing-31' ? sprint
                 </li>
             <?php endwhile; ?>
         </ul>
+        <?php
+        the_posts_pagination([
+            'mid_size'           => 1,
+            'prev_text'          => __('Previous', 'saggar'),
+            'next_text'          => __('Next', 'saggar'),
+            'screen_reader_text' => __('More pieces', 'saggar'),
+            'class'              => 'pager',
+        ]);
+        ?>
     <?php else : ?>
         <p class="shop__empty"><?php esc_html_e('Nothing left in that glaze from this firing.', 'saggar'); ?> <a class="textlink" href="<?php echo esc_url($shop_url); ?>"><?php esc_html_e('See every glaze', 'saggar'); ?></a></p>
     <?php endif; ?>

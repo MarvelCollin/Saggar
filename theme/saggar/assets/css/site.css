@@ -2508,3 +2508,31 @@ main.page {
     transform: none !important;
   }
 }
+
+.pager {
+  margin-top: 56px;
+}
+
+.pager .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pager .page-numbers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid rgb(195 212 203 / 0.45);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.pager .page-numbers.current,
+.pager a.page-numbers:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
