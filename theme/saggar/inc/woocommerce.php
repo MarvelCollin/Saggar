@@ -250,7 +250,7 @@ add_action('wp_enqueue_scripts', function () {
 }, 20);
 
 add_filter('script_loader_tag', function (string $tag, string $handle): string {
-    if (!is_front_page() || !in_array($handle, ['sourcebuster-js', 'wc-order-attribution'], true)) {
+    if (is_checkout() || !in_array($handle, ['sourcebuster-js', 'wc-order-attribution'], true)) {
         return $tag;
     }
     $script = new WP_HTML_Tag_Processor($tag);
@@ -327,4 +327,20 @@ add_action('wp_enqueue_scripts', function () {
         }
     }
 }, 30);
+
+add_action('wp_default_scripts', function (WP_Scripts $scripts) {
+    if (is_admin() || !isset($scripts->registered['jquery'])) {
+        return;
+    }
+    $scripts->registered['jquery']->deps = ['jquery-core'];
+    foreach (['jquery', 'jquery-core'] as $handle) {
+        $scripts->add_data($handle, 'group', 1);
+    }
+});
+
+add_action('wp_enqueue_scripts', function () {
+    foreach (['wc-jquery-blockui', 'jquery-blockui', 'wc-js-cookie', 'js-cookie', 'woocommerce', 'wc-single-product', 'wc-add-to-cart'] as $handle) {
+        wp_script_add_data($handle, 'group', 1);
+    }
+}, 40);
 
