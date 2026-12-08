@@ -176,3 +176,24 @@ add_action('init', function () {
         remove_action('woocommerce_review_meta', [WC()->structured_data, 'generate_review_data'], 20);
     }
 }, 20);
+
+function saggar_private_pages(): array
+{
+    if (!function_exists('wc_get_page_id')) {
+        return [];
+    }
+    return array_values(array_filter([wc_get_page_id('cart'), wc_get_page_id('checkout'), wc_get_page_id('myaccount')], fn($id) => $id > 0));
+}
+
+add_filter('wp_sitemaps_posts_query_args', function (array $args, string $post_type) {
+    if ($post_type === 'page') {
+        $args['post__not_in'] = array_merge($args['post__not_in'] ?? [], saggar_private_pages());
+    }
+    return $args;
+}, 10, 2);
+
+add_action('pre_get_posts', function (WP_Query $query) {
+    if (!is_admin() && $query->is_main_query() && $query->is_search()) {
+        $query->set('post__not_in', array_merge((array) $query->get('post__not_in'), saggar_private_pages()));
+    }
+});
