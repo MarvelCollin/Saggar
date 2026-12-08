@@ -7,6 +7,8 @@ require_once __DIR__ . '/inc/store.php';
 require_once __DIR__ . '/inc/woocommerce.php';
 require_once __DIR__ . '/inc/stock.php';
 require_once __DIR__ . '/inc/seo.php';
+require_once __DIR__ . '/inc/emails.php';
+require_once __DIR__ . '/inc/admin.php';
 
 const SAGGAR_VERSION = '1.0.0';
 
