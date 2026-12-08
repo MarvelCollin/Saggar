@@ -284,4 +284,5 @@ $wp_rewrite->set_permalink_structure('/%postname%/');
 WC()->query->init_query_vars();
 WC()->query->add_endpoints();
 flush_rewrite_rules();
+require __DIR__ . '/setup-copy.php';
 echo "Store set up\n";

@@ -18,7 +18,7 @@ function saggar_setting_defaults(): array
             __('Longton once had nearly fifty bottle ovens. Each was packed with saggars, the fireclay boxes that kept smoke and ash off the ware. The boxes are gone; I named the studio after them because they did the patient part of the work.', 'saggar'),
             __('My clay is Etruria Marl, dug under the town. It fires a deep red wherever the glaze stops, which is why every foot on my pots is left bare. The pot you get will not match the photograph exactly. It will match its firing.', 'saggar'),
         ]),
-        'letter_sign'     => __('Ruth Ashby, potter', 'saggar'),
+        'letter_sign'     => __('Tom Ashby, potter', 'saggar'),
         'log'             => [
             ['day' => __('Friday', 'saggar'), 'step' => __('Pack the kiln, 140 pieces', 'saggar'), 'time' => __('6 hours', 'saggar')],
             ['day' => __('Friday', 'saggar'), 'step' => __('Cones 9, 10 and 11 at the spyhole', 'saggar'), 'time' => __('10 min', 'saggar')],
@@ -31,7 +31,7 @@ function saggar_setting_defaults(): array
         ],
         'log_total'       => __('5 days', 'saggar'),
         'faq'             => [
-            ['q' => __('Can it go in the dishwasher?', 'saggar'), 'a' => __('Plates, bowls and mugs, yes. The platter is safer washed by hand because of its size. Everything is microwave safe.', 'saggar')],
+            ['q' => __('Can it go in the dishwasher?', 'saggar'), 'a' => __('Everything but the platter, yes. The platter is safer washed by hand because of its size. Every piece is microwave safe.', 'saggar')],
             ['q' => __('How much is delivery?', 'saggar'), 'a' => __('£6.50 in the UK and free over £120. £18 to Europe and £32 to the rest of the world, all tracked.', 'saggar')],
             ['q' => __('What if it arrives broken?', 'saggar'), 'a' => __('Send a photograph of the piece and the box within 7 days and I replace it from the same firing if one is left, or refund it in full.', 'saggar')],
             ['q' => __('When is the next firing?', 'saggar'), 'a' => __('Firing {next} goes in on {next_in} and the door opens on {next_on}, {hours}, at {street}, Longton.', 'saggar')],
