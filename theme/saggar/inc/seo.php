@@ -13,6 +13,24 @@ function saggar_seo_trim(string $text, int $limit = 158): string
     return rtrim($space ? mb_substr($cut, 0, $space) : $cut, ' ,.;:') . '…';
 }
 
+function saggar_seo_shelf_term(): ?WP_Term
+{
+    $term = get_term_by('slug', 'firing-' . saggar_firing()['number'], 'product_cat');
+    return $term instanceof WP_Term ? $term : null;
+}
+
+function saggar_seo_is_shelf_term($term): bool
+{
+    $shelf = saggar_seo_shelf_term();
+    return $shelf && $term instanceof WP_Term && $term->term_id === $shelf->term_id;
+}
+
+function saggar_seo_paged_url(string $url): string
+{
+    $paged = max(1, (int) get_query_var('paged'));
+    return $paged > 1 ? trailingslashit($url) . user_trailingslashit("page/{$paged}", 'paged') : $url;
+}
+
 function saggar_seo_context(): ?array
 {
     $site = get_bloginfo('name');
@@ -50,12 +68,10 @@ function saggar_seo_context(): ?array
 
     if (function_exists('is_shop') && is_shop()) {
         $shop = wc_get_page_id('shop');
-        $paged = max(1, (int) get_query_var('paged'));
-        $url = get_permalink($shop);
         return [
             'title'       => wp_get_document_title(),
-            'description' => saggar_seo_trim(get_post_field('post_excerpt', $shop) ?: __('Every piece left from the current firing at Saggar: plates, bowls, mugs, a jug and a platter in five glazes, thrown and fired in Longton.', 'saggar')),
-            'url'         => $paged > 1 ? trailingslashit($url) . user_trailingslashit("page/{$paged}", 'paged') : $url,
+            'description' => saggar_seo_shop_description(),
+            'url'         => saggar_seo_paged_url(get_permalink($shop)),
             'type'        => 'website',
             'image'       => $image,
         ];
@@ -66,11 +82,20 @@ function saggar_seo_context(): ?array
         if (!$term instanceof WP_Term) {
             return null;
         }
+        if (saggar_seo_is_shelf_term($term) && function_exists('wc_get_page_permalink')) {
+            return [
+                'title'       => wp_get_document_title(),
+                'description' => saggar_seo_shop_description(),
+                'url'         => saggar_seo_paged_url(wc_get_page_permalink('shop')),
+                'type'        => 'website',
+                'image'       => $image,
+            ];
+        }
         $link = get_term_link($term);
         return [
             'title'       => wp_get_document_title(),
             'description' => saggar_seo_trim($term->description ?: sprintf(__('%1$s at %2$s, a stoneware studio in Longton.', 'saggar'), $term->name, $site)),
-            'url'         => is_wp_error($link) ? home_url('/') : $link,
+            'url'         => is_wp_error($link) ? home_url('/') : saggar_seo_paged_url($link),
             'type'        => 'website',
             'image'       => $image,
         ];
@@ -89,6 +114,11 @@ function saggar_seo_context(): ?array
     }
 
     return null;
+}
+
+function saggar_seo_shop_description(): string
+{
+    return saggar_seo_trim(get_post_field('post_excerpt', wc_get_page_id('shop')) ?: __('Every piece left from the current firing at Saggar: plates, bowls, mugs, a jug and a platter in five glazes, thrown and fired in Longton.', 'saggar'));
 }
 
 function saggar_seo_noindex(): bool
@@ -197,3 +227,11 @@ add_action('pre_get_posts', function (WP_Query $query) {
         $query->set('post__not_in', array_merge((array) $query->get('post__not_in'), saggar_private_pages()));
     }
 });
+
+add_filter('wp_sitemaps_taxonomies_query_args', function (array $args, string $taxonomy) {
+    $shelf = $taxonomy === 'product_cat' ? saggar_seo_shelf_term() : null;
+    if ($shelf) {
+        $args['exclude'] = array_merge((array) ($args['exclude'] ?? []), [$shelf->term_id]);
+    }
+    return $args;
+}, 10, 2);
