@@ -428,6 +428,22 @@
 
   document.querySelectorAll(".variations_form").forEach(markSold);
 
+  document.addEventListener(
+    "input",
+    (event) => {
+      const input = event.target;
+      if (!window.SAGGAR_CLAMP || !input.matches || !input.matches(".wc-block-components-quantity-selector__input")) return;
+      const max = Number(input.max);
+      if (!max || Number(input.value) <= max) return;
+      const row = input.closest(".wc-block-cart-items__row");
+      const label = row ? row.querySelector(".wc-block-components-product-name") : null;
+      const values = { count: max, name: label ? lower(label.textContent.trim()) : "" };
+      const text = window.SAGGAR_CLAMP.replace(/\{(\w+)\}/g, (_, k) => (k in values ? values[k] : ""));
+      if (window.wp && window.wp.data) window.wp.data.dispatch("core/notices").createInfoNotice(text, { context: "wc/cart", id: "saggar-clamp" });
+    },
+    true
+  );
+
   if (window.jQuery) {
     window.jQuery(".variations_form").on("change", 'select[name="attribute_pa_size"]', (event) => markSold(event.delegateTarget));
     window.jQuery(".variations_form").on("found_variation", (event, variation) => {

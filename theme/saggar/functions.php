@@ -30,6 +30,10 @@ add_action('wp_enqueue_scripts', function () {
         wp_add_inline_script('saggar', 'window.SAGGAR=' . wp_json_encode(saggar_live_data()) . ';', 'before');
     }
 
+    if (is_cart()) {
+        wp_add_inline_script('saggar', 'window.SAGGAR_CLAMP=' . wp_json_encode(__('Only {count} {name} left in this firing, so your basket holds {count}.', 'saggar')) . ';', 'before');
+    }
+
     if (is_front_page()) {
         wp_dequeue_style('wp-block-library');
         wp_dequeue_style('classic-theme-styles');
