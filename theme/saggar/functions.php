@@ -34,6 +34,10 @@ add_action('wp_enqueue_scripts', function () {
         wp_add_inline_script('saggar', 'window.SAGGAR_CLAMP=' . wp_json_encode(__('Only {count} {name} left in this firing, so your basket holds {count}.', 'saggar')) . ';', 'before');
     }
 
+    if (is_cart() || is_checkout()) {
+        wp_add_inline_script('saggar', 'window.SAGGAR_VAT=' . wp_json_encode(__('UK VAT is removed for delivery outside the UK, so the total is lower than the shelf price. Import charges may be due on arrival.', 'saggar')) . ';', 'before');
+    }
+
     if (is_front_page()) {
         wp_dequeue_style('wp-block-library');
         wp_dequeue_style('classic-theme-styles');

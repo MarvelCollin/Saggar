@@ -444,6 +444,27 @@
     true
   );
 
+  if (window.SAGGAR_VAT && window.wp && window.wp.data) {
+    const contexts = document.querySelector(".wp-block-woocommerce-checkout") ? ["wc/checkout"] : ["wc/cart"];
+    let abroad = null;
+    const checkCountry = () => {
+      const store = window.wp.data.select("wc/store/cart");
+      if (!store || !store.hasFinishedResolution("getCartData")) return;
+      const customer = store.getCustomerData();
+      const country = (customer.shippingAddress && customer.shippingAddress.country) || (customer.billingAddress && customer.billingAddress.country) || "";
+      const next = country !== "" && country !== "GB";
+      if (next === abroad) return;
+      abroad = next;
+      const notices = window.wp.data.dispatch("core/notices");
+      contexts.forEach((context) => {
+        if (abroad) notices.createInfoNotice(window.SAGGAR_VAT, { context, id: "saggar-vat", isDismissible: false });
+        else notices.removeNotice("saggar-vat", context);
+      });
+    };
+    window.wp.data.subscribe(checkCountry);
+    checkCountry();
+  }
+
   if (window.jQuery) {
     window.jQuery(".variations_form").on("change", 'select[name="attribute_pa_size"]', (event) => markSold(event.delegateTarget));
     window.jQuery(".variations_form").on("found_variation", (event, variation) => {
