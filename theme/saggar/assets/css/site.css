@@ -24,6 +24,7 @@
   --accent: #c3d4cb;
   --accent-ink: #2e0f06;
   --marker: #e38a4f;
+  --error: #ff8a7a;
 
   --serif: "Gloock", "Times New Roman", serif;
   --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -2535,4 +2536,27 @@ main.page {
 .pager a.page-numbers:hover {
   background: var(--ink);
   color: var(--bg);
+}
+
+.wc-block-components-validation-error,
+.wc-block-components-validation-error > p,
+.wc-block-components-text-input.has-error label,
+.wc-block-components-combobox.has-error .wc-block-components-combobox-control label,
+.wc-blocks-components-select.has-error .wc-blocks-components-select__label,
+.wc-block-components-checkbox.has-error,
+.woocommerce-invalid label,
+.woocommerce-error,
+.is-error {
+  color: var(--error) !important;
+}
+
+.wc-block-components-text-input.has-error input,
+.wc-block-components-combobox.has-error .wc-block-components-combobox-control input,
+.wc-blocks-components-select.has-error .wc-blocks-components-select__select,
+.woocommerce-invalid input {
+  border-color: var(--error) !important;
+}
+
+.wc-block-components-validation-error svg {
+  fill: var(--error);
 }
