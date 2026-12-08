@@ -2329,6 +2329,11 @@ main.page {
   color: var(--muted) !important;
 }
 
+.page--store .woocommerce-form-login,
+.page--store .woocommerce-ResetPassword {
+  max-width: 32rem;
+}
+
 .js.rise-ready [data-rise] {
   opacity: 0;
   transform: translateY(28px);

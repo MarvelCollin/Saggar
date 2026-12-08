@@ -133,6 +133,8 @@ function saggar_blocks_wording(): array
         '%s has been removed from your cart.' => __('%s has been removed from your basket.', 'saggar'),
         'Estimated total'         => __('Total', 'saggar'),
         'Add coupons'             => __('Add a gift code', 'saggar'),
+        'Enter code'              => __('Gift code', 'saggar'),
+        'Coupon code'             => __('Gift code', 'saggar'),
         'Order summary'           => __('Your order', 'saggar'),
     ];
 }
@@ -344,3 +346,21 @@ add_action('wp_enqueue_scripts', function () {
     }
 }, 40);
 
+add_filter('woocommerce_coupon_error', function (string $message, int $code, $coupon): string {
+    $name = $coupon instanceof WC_Coupon ? strtoupper($coupon->get_code()) : '';
+    $wording = [
+        WC_Coupon::E_WC_COUPON_NOT_EXIST              => sprintf(__('We do not have a gift code called %s. Check the spelling, or write to the studio.', 'saggar'), $name),
+        WC_Coupon::E_WC_COUPON_EXPIRED                => sprintf(__('The gift code %s has run out.', 'saggar'), $name),
+        WC_Coupon::E_WC_COUPON_USAGE_LIMIT_REACHED    => sprintf(__('The gift code %s has already been used.', 'saggar'), $name),
+        WC_Coupon::E_WC_COUPON_ALREADY_APPLIED        => sprintf(__('The gift code %s is already on this order.', 'saggar'), $name),
+        WC_Coupon::E_WC_COUPON_PLEASE_ENTER           => __('Type a gift code first.', 'saggar'),
+    ];
+    return $wording[$code] ?? $message;
+}, 10, 3);
+
+add_filter('authenticate', function ($user) {
+    if (!is_wp_error($user) || !array_intersect($user->get_error_codes(), ['invalid_username', 'invalid_email', 'incorrect_password'])) {
+        return $user;
+    }
+    return new WP_Error('saggar_login', __('That email and password do not match an account here. Try again, or reset your password.', 'saggar'));
+}, 99);
