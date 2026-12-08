@@ -281,5 +281,7 @@ if ($sample_page) {
 
 global $wp_rewrite;
 $wp_rewrite->set_permalink_structure('/%postname%/');
+WC()->query->init_query_vars();
+WC()->query->add_endpoints();
 flush_rewrite_rules();
 echo "Store set up\n";
