@@ -51,7 +51,8 @@ function saggar_menu(string $location): string
     $here = untrailingslashit(strtok((is_ssl() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? ''), '?'));
     $html = '';
     foreach (saggar_menu_links($location) as [$label, $url]) {
-        $current = !str_contains($url, '#') && untrailingslashit($url) === $here;
+        $is_home = untrailingslashit($url) === untrailingslashit(home_url('/'));
+        $current = !str_contains($url, '#') && untrailingslashit($url) === $here && (!$is_home || is_front_page());
         $html .= sprintf('<a href="%s"%s>%s</a>', esc_url($url), $current ? ' aria-current="page"' : '', esc_html($label));
     }
     return $html;
