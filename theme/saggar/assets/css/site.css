@@ -2575,6 +2575,16 @@ main.page {
     gap: 36px 16px;
   }
 
+  .grid .card {
+    min-width: 0;
+  }
+
+  .grid .card__line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
   .card__name,
   .card__price {
     font-size: 1.25rem;

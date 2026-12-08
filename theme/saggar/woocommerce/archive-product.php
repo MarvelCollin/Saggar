@@ -13,7 +13,7 @@ $firing_slug = 'firing-' . saggar_firing()['number'];
 $firing_term = get_term_by('slug', $firing_slug, 'product_cat');
 $categories = $firing_term ? get_terms(['taxonomy' => 'product_cat', 'parent' => (int) $firing_term->term_id, 'hide_empty' => true, 'orderby' => 'term_order']) : [];
 $categories = is_wp_error($categories) ? [] : $categories;
-$heading = $current instanceof WP_Term && $current_slug !== $firing_slug ? sprintf(__('%1$s from Firing %2$d', 'saggar'), $current->name, saggar_firing()['number']) : sprintf(__('Firing %d, the whole shelf', 'saggar'), saggar_firing()['number']);
+$heading = is_search() ? sprintf(__('Searching the shelf for “%s”', 'saggar'), get_search_query(false)) : ($current instanceof WP_Term && $current_slug !== $firing_slug ? sprintf(__('%1$s from Firing %2$d', 'saggar'), $current->name, saggar_firing()['number']) : sprintf(__('Firing %d, the whole shelf', 'saggar'), saggar_firing()['number']));
 ?>
 <main id="main" class="shelf">
     <section class="shelf__head" aria-labelledby="shop-title">
@@ -98,7 +98,11 @@ $heading = $current instanceof WP_Term && $current_slug !== $firing_slug ? sprin
         ]);
         ?>
     <?php else : ?>
-        <p class="shop__empty"><?php esc_html_e('Nothing left in that glaze from this firing.', 'saggar'); ?> <a class="textlink" href="<?php echo esc_url($shop_url); ?>"><?php esc_html_e('See every glaze', 'saggar'); ?></a></p>
+        <?php if (is_search()) : ?>
+            <p class="shop__empty"><?php echo esc_html(sprintf(__('Nothing on the shelf matches “%s”. Try a shape, like mug or bowl.', 'saggar'), get_search_query(false))); ?> <a class="textlink" href="<?php echo esc_url($shop_url); ?>"><?php esc_html_e('See the whole shelf', 'saggar'); ?></a></p>
+        <?php else : ?>
+            <p class="shop__empty"><?php esc_html_e('Nothing left in that glaze from this firing.', 'saggar'); ?> <a class="textlink" href="<?php echo esc_url($shop_url); ?>"><?php esc_html_e('See every glaze', 'saggar'); ?></a></p>
+        <?php endif; ?>
     <?php endif; ?>
 </main>
 <?php
