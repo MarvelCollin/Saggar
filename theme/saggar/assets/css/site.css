@@ -513,6 +513,7 @@ figcaption {
   font-family: var(--serif);
   font-size: var(--step-statement);
   line-height: 1.05;
+  text-wrap: balance;
 }
 
 .split-word {
