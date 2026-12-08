@@ -35,3 +35,92 @@
         grid-template-columns: 1fr;
     }
 }
+
+.saggar-studio .card.saggar-start {
+    max-width: 720px;
+    margin: 16px 0 8px;
+}
+
+.saggar-start h2 {
+    margin-top: 0.5em;
+}
+
+.saggar-computed {
+    margin: 0 0 4px;
+    line-height: 40px;
+}
+
+.saggar-rows {
+    max-width: 900px;
+}
+
+.saggar-rows input,
+.saggar-rows textarea {
+    width: 100%;
+    min-height: 40px;
+    box-sizing: border-box;
+}
+
+.saggar-rows--log td:nth-child(2) {
+    width: 55%;
+}
+
+.saggar-rows--faq td:first-child {
+    width: 35%;
+}
+
+.saggar-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    max-width: 900px;
+    margin: 12px 0 14px;
+}
+
+.saggar-tokens li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    color: #50575e;
+}
+
+.saggar-tokens .button {
+    flex: none;
+    font-family: Consolas, Monaco, monospace;
+}
+
+@media (max-width: 782px) {
+    .saggar-rows,
+    .saggar-rows tbody,
+    .saggar-rows tr,
+    .saggar-rows td {
+        display: block;
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    .saggar-rows thead {
+        display: none;
+    }
+
+    .saggar-rows tr {
+        padding: 8px 0;
+        border-bottom: 1px solid #dcdcde;
+    }
+
+    .saggar-rows td {
+        padding: 4px 8px;
+    }
+
+    .saggar-rows td::before {
+        display: block;
+        content: attr(data-label);
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .saggar-tokens {
+        flex-direction: column;
+    }
+}
