@@ -68,3 +68,5 @@ foreach (SAGGAR_SHAPES as $shape) {
     }
     WP_CLI::log(sprintf('%s: %d photos', $shape, array_sum(array_map('count', $views))));
 }
+
+delete_transient('saggar_catalog');

@@ -33,6 +33,10 @@ function saggar_catalog(): array
     if (!function_exists('wc_get_products')) {
         return $catalog = [];
     }
+    $cached = get_transient('saggar_catalog');
+    if (is_array($cached)) {
+        return $catalog = $cached;
+    }
 
     $products = wc_get_products(['limit' => -1, 'status' => 'publish', 'type' => 'variable']);
     $catalog = [];
@@ -40,7 +44,32 @@ function saggar_catalog(): array
         $catalog[$product->get_slug()] = saggar_product_entry($product);
     }
     uksort($catalog, fn($a, $b) => array_search($a, SAGGAR_SHAPES, true) <=> array_search($b, SAGGAR_SHAPES, true));
+    set_transient('saggar_catalog', $catalog, DAY_IN_SECONDS);
     return $catalog;
+}
+
+function saggar_forget_catalog(): void
+{
+    delete_transient('saggar_catalog');
+}
+
+foreach ([
+    'woocommerce_update_product',
+    'woocommerce_new_product',
+    'woocommerce_update_product_variation',
+    'woocommerce_new_product_variation',
+    'woocommerce_delete_product',
+    'woocommerce_trash_product',
+    'woocommerce_product_set_stock',
+    'woocommerce_variation_set_stock',
+    'woocommerce_product_set_stock_status',
+    'woocommerce_variation_set_stock_status',
+    'woocommerce_reduce_order_stock',
+    'woocommerce_restore_order_stock',
+    'edited_pa_glaze',
+    'edited_pa_size',
+] as $hook) {
+    add_action($hook, 'saggar_forget_catalog');
 }
 
 function saggar_product_entry(WC_Product_Variable $product): array
