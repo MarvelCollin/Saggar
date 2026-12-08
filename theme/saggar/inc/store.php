@@ -207,6 +207,42 @@ function saggar_glaze_about(string $glaze): string
     return $term ? $term->description : '';
 }
 
+function saggar_price_label(array $item): string
+{
+    $prices = [];
+    foreach ($item['glazes'] as $rows) {
+        foreach ($rows as $row) {
+            $prices[] = $row['price'];
+        }
+    }
+    $money = saggar_money($item['from']);
+    return $prices && max($prices) > min($prices) ? sprintf(__('from %s', 'saggar'), $money) : $money;
+}
+
+function saggar_related(WC_Product $product, int $count = 3): array
+{
+    $catalog = saggar_catalog();
+    $items = [];
+    $terms = get_the_terms($product->get_id(), 'product_cat');
+    $leaves = is_array($terms) ? wp_list_pluck(array_filter($terms, fn($term) => $term->parent > 0), 'slug') : [];
+    $siblings = $leaves ? wc_get_products(['category' => $leaves, 'exclude' => [$product->get_id()], 'limit' => $count, 'return' => 'ids']) : [];
+    foreach (array_merge($siblings, wc_get_related_products($product->get_id(), $count * 2)) as $id) {
+        $slug = get_post_field('post_name', $id);
+        if (isset($catalog[$slug])) {
+            $items[$slug] = $catalog[$slug];
+        }
+    }
+    foreach ($catalog as $slug => $item) {
+        if (count($items) >= $count) {
+            break;
+        }
+        if ($slug !== $product->get_slug() && !isset($items[$slug])) {
+            $items[$slug] = $item;
+        }
+    }
+    return array_slice($items, 0, $count, true);
+}
+
 function saggar_money(float $amount): string
 {
     $whole = floor($amount) == $amount;

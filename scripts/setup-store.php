@@ -108,7 +108,7 @@ foreach ($catalog as $slug => [$title, $cat, $sizes, $short, $weight]) {
     $product->set_short_description($short);
     $product->set_description($short . "\n\nEvery piece from a firing is a little different: glaze thickness, flashing and the colour of the clay change with where it sat in the kiln. The piece you receive will be from the same firing and glaze as the one you choose, not the one drawn here.");
     $product->set_category_ids([$parent, $categories[$cat]]);
-    $product->set_reviews_allowed(false);
+    $product->set_reviews_allowed(true);
     $product->set_menu_order(array_search($slug, array_keys($catalog), true));
     $product->set_weight((string) $weight);
 

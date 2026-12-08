@@ -82,7 +82,7 @@ $heading = $current instanceof WP_Term && $current_slug !== $firing_slug ? sprin
                 <li class="card" data-rise>
                     <a class="card__link" href="<?php echo esc_url($url); ?>">
                         <span class="card__field card__field--photo"><?php echo saggar_product_image($item, $glaze, 'large', ['eager' => $index++ < 4]); ?></span>
-                        <span class="card__line"><span class="card__name"><?php echo esc_html($item['name']); ?></span><span class="card__price">/ <?php echo esc_html(saggar_money($item['from'])); ?></span></span>
+                        <span class="card__line"><span class="card__name"><?php echo esc_html($item['name']); ?></span><span class="card__price"><?php echo esc_html(saggar_price_label($item)); ?></span></span>
                         <span class="card__note"><?php echo esc_html(implode(__(' or ', 'saggar'), $item['sizes'])); ?> · <?php echo esc_html($left > 0 ? sprintf(__('%d left', 'saggar'), $left) : __('sold out', 'saggar')); ?></span>
                     </a>
                 </li>

@@ -62,6 +62,19 @@ while (have_posts()) :
                         </ul>
                     </div>
                 <?php endif; ?>
+                <?php $kin = $item ? saggar_related($product) : []; if ($kin) : ?>
+                    <section class="product__kin" data-rise aria-labelledby="kin-title">
+                        <h2 id="kin-title"><?php esc_html_e('From the same firing', 'saggar'); ?></h2>
+                        <ul class="kin" role="list">
+                            <?php foreach ($kin as $other) : ?>
+                                <li><a href="<?php echo esc_url(add_query_arg('attribute_pa_glaze', $glaze, $other['url'])); ?>"><?php echo saggar_product_image($other, $glaze, 'large', ['alt' => '', 'sizes' => '(max-width: 639px) 30vw, 12vw']); ?><span class="kin__name"><?php echo esc_html($other['name']); ?></span><span class="kin__price"><?php echo esc_html(saggar_price_label($other)); ?></span></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </section>
+                <?php endif; ?>
+                <?php if (comments_open()) : ?>
+                    <div class="product__reviews" data-rise><?php comments_template(); ?></div>
+                <?php endif; ?>
             </article>
         </div>
         <div class="split__stage">

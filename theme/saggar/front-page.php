@@ -147,7 +147,7 @@ $tiles_for = [
                 <li class="card" data-product="<?php echo esc_attr($slug); ?>">
                     <a class="card__link" href="<?php echo esc_url(add_query_arg('attribute_pa_glaze', $glaze, $item['url'])); ?>">
                         <span class="card__field card__field--photo"><?php echo saggar_product_image($item, $glaze, 'large'); ?></span>
-                        <span class="card__line"><span class="card__name"><?php echo esc_html($item['name']); ?></span><span class="card__price">/ <?php echo esc_html(saggar_money($item['from'])); ?></span></span>
+                        <span class="card__line"><span class="card__name"><?php echo esc_html($item['name']); ?></span><span class="card__price"><?php echo esc_html(saggar_price_label($item)); ?></span></span>
                         <span class="card__note" data-live="note"><?php echo esc_html(implode(__(' or ', 'saggar'), $item['sizes'])); ?> · <?php echo esc_html(strtr($stock > 0 ? __('{count} left in {glaze}', 'saggar') : __('sold out in {glaze}', 'saggar'), ['{count}' => $stock, '{glaze}' => strtolower(SAGGAR_GLAZES[$glaze]['name'])])); ?></span>
                     </a>
                 </li>

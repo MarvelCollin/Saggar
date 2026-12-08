@@ -23,6 +23,11 @@ $options = [
     'date_format'                              => 'j F Y',
     'time_format'                              => 'H:i',
     'start_of_week'                            => 1,
+    'woocommerce_enable_reviews'               => 'yes',
+    'woocommerce_enable_review_rating'         => 'yes',
+    'woocommerce_review_rating_required'       => 'yes',
+    'woocommerce_review_rating_verification_label' => 'yes',
+    'comment_moderation'                       => 1,
 ];
 foreach ($options as $name => $value) {
     update_option($name, $value);
