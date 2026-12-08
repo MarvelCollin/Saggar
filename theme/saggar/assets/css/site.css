@@ -974,6 +974,10 @@ figcaption {
   line-height: 1.1;
 }
 
+.card__price {
+  white-space: nowrap;
+}
+
 .card__note {
   color: var(--muted);
   font-size: var(--step-small);
@@ -1670,6 +1674,80 @@ table.variations tr:has(select.is-tiled) {
 table.variations select {
   width: 100%;
   max-width: 320px;
+}
+
+table.variations select.is-pilled {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.size {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 6px 18px;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step-body);
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.size:hover {
+  border-color: var(--ink);
+}
+
+.size[aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.size.is-sold .size__name {
+  text-decoration: line-through;
+}
+
+.size.is-sold {
+  color: var(--muted);
+}
+
+.size.is-sold[aria-checked="true"] {
+  color: var(--bg);
+}
+
+.size__sold {
+  font-size: var(--step-small);
+}
+
+.stock.is-out a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.product__write summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+}
+
+.product__write summary::-webkit-details-marker {
+  display: none;
+}
+
+.product__write .woocommerce-noreviews,
+.product__write .woocommerce-Reviews-title {
+  display: none;
 }
 
 .single_variation_wrap {

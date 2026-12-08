@@ -410,7 +410,8 @@
       buyForm.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
       const missing = Array.from(buyForm.querySelectorAll("select")).find((select) => !select.value && !select.classList.contains("is-tiled"));
       const tile = buyForm.querySelector(".tile");
-      window.setTimeout(() => (missing || tile || realButton).focus({ preventScroll: true }), reduced ? 0 : 450);
+      const target = missing && missing.classList.contains("is-pilled") ? missing.nextElementSibling.querySelector(".size") : missing;
+      window.setTimeout(() => (target || tile || realButton).focus({ preventScroll: true }), reduced ? 0 : 450);
     });
   }
 
@@ -431,6 +432,73 @@
   }
 
   document.querySelectorAll(".variations_form").forEach(markSold);
+
+  function sizePills(form) {
+    const select = form.querySelector('select[name="attribute_pa_size"]');
+    if (!select || select.dataset.pills) return;
+    select.dataset.pills = "1";
+    const group = document.createElement("div");
+    group.className = "sizes";
+    group.setAttribute("role", "radiogroup");
+    const label = select.id ? form.querySelector(`label[for="${select.id}"]`) : null;
+    if (label) {
+      label.id = label.id || `${select.id}-label`;
+      group.setAttribute("aria-labelledby", label.id);
+    }
+    const choose = (value) => {
+      select.value = value;
+      if (window.jQuery) window.jQuery(select).trigger("change");
+      else select.dispatchEvent(new Event("change", { bubbles: true }));
+      sync();
+    };
+    Array.from(select.options)
+      .filter((option) => option.value)
+      .forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "size";
+        button.dataset.value = option.value;
+        button.setAttribute("role", "radio");
+        button.innerHTML = '<span class="size__name"></span><span class="size__sold"></span>';
+        button.querySelector(".size__name").textContent = option.textContent.trim();
+        button.addEventListener("click", () => choose(option.value));
+        group.appendChild(button);
+      });
+    group.addEventListener("keydown", (event) => {
+      const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      const buttons = Array.from(group.querySelectorAll(".size"));
+      const at = Math.max(0, buttons.indexOf(document.activeElement));
+      const next = buttons[(at + keys[event.key] + buttons.length) % buttons.length];
+      next.focus();
+      choose(next.dataset.value);
+    });
+    function sync() {
+      const product = data && state.shape ? data.products[state.shape] : null;
+      const glazeSelect = form.querySelector('select[name="attribute_pa_glaze"]');
+      const glaze = (glazeSelect && glazeSelect.value) || state.glaze;
+      const buttons = Array.from(group.querySelectorAll(".size"));
+      buttons.forEach((button, index) => {
+        const on = button.dataset.value === select.value;
+        button.setAttribute("aria-checked", on ? "true" : "false");
+        button.tabIndex = on || (!select.value && index === 0) ? 0 : -1;
+        const row = product && product.glazes[glaze] ? product.glazes[glaze][button.dataset.value] : null;
+        const sold = !!product && (!row || row.stock < 1);
+        button.classList.toggle("is-sold", sold);
+        button.querySelector(".size__sold").textContent = sold ? ` ${say("tileSold", {})}` : "";
+      });
+    }
+    select.classList.add("is-pilled");
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.after(group);
+    if (window.jQuery) window.jQuery(form).on("change woocommerce_variation_has_changed", sync);
+    else form.addEventListener("change", sync);
+    sync();
+  }
+
+  document.querySelectorAll(".variations_form").forEach(sizePills);
 
   document.addEventListener(
     "input",
@@ -500,6 +568,8 @@
     window.jQuery(".variations_form").on("found_variation", (event, variation) => {
       const quantity = event.target.querySelector(".quantity");
       if (quantity) quantity.hidden = !variation.is_in_stock;
+      const eta = document.querySelector(".product__eta");
+      if (eta) eta.hidden = !variation.is_in_stock;
       const price = document.querySelector("[data-buybar-price]");
       if (price && variation.price_html) price.innerHTML = variation.price_html;
       const glaze = variation.attributes && variation.attributes.attribute_pa_glaze;
@@ -512,6 +582,8 @@
     window.jQuery(".variations_form").on("reset_data", (event) => {
       const quantity = event.target.querySelector(".quantity");
       if (quantity) quantity.hidden = false;
+      const eta = document.querySelector(".product__eta");
+      if (eta) eta.hidden = false;
     });
   }
 })();

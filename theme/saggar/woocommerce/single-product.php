@@ -77,8 +77,15 @@ while (have_posts()) :
                 <?php endif; ?>
                 <?php if (comments_open()) : ?>
                     <div class="product__reviews" data-rise>
-                        <p class="product__sample"><?php esc_html_e('Saggar is a demo store, so any review shown here is a sample written for the portfolio, not from a real buyer.', 'saggar'); ?></p>
-                        <?php comments_template(); ?>
+                        <?php if ($product->get_review_count() > 0) : ?>
+                            <p class="product__sample"><?php esc_html_e('Saggar is a demo store, so any review shown here is a sample written for the portfolio, not from a real buyer.', 'saggar'); ?></p>
+                            <?php comments_template(); ?>
+                        <?php else : ?>
+                            <details class="product__write">
+                                <summary class="pill"><?php esc_html_e('Write a review', 'saggar'); ?></summary>
+                                <?php comments_template(); ?>
+                            </details>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
             </article>

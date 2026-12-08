@@ -64,7 +64,15 @@ add_filter('woocommerce_reset_variations_link', fn() => '');
 
 add_filter('woocommerce_get_stock_html', function (string $html, WC_Product $product) {
     if (!$product->is_in_stock()) {
-        return '<p class="stock is-out">' . esc_html__('Sold out in this firing', 'saggar') . '</p>';
+        $firing = saggar_firing();
+        $subject = sprintf(__('%1$s from Firing %2$d', 'saggar'), wp_strip_all_tags($product->get_name()), $firing['next']);
+        $ask = sprintf('mailto:%s?subject=%s', sanitize_email((string) saggar_setting('studio_email')), rawurlencode($subject));
+        return sprintf(
+            '<p class="stock is-out">%1$s <a href="%2$s">%3$s</a></p>',
+            esc_html__('Sold out in this firing.', 'saggar'),
+            esc_url($ask, ['mailto']),
+            esc_html(sprintf(__('Ask for one from Firing %1$d, out %2$s', 'saggar'), $firing['next'], $firing['next_on']))
+        );
     }
     $quantity = $product->get_stock_quantity();
     if ($quantity === null) {
