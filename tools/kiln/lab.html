@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln lab</title>
+<style>
+  body { margin: 0; background: #2e0f06; color: #c3d4cb; font: 16px system-ui; }
+  .pad { height: 70vh; display: grid; place-items: center; }
+  .kiln3d { position: relative; margin: 0 auto; width: min(1340px, 94vw); aspect-ratio: 16 / 10; }
+  .kiln3d.poster-mode { width: var(--pw); height: var(--ph); aspect-ratio: auto; }
+  [data-kiln-stage] { position: absolute; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  .tools { position: fixed; top: 10px; left: 10px; z-index: 5; display: flex; gap: 6px; }
+  @media (max-width: 899px) { .kiln3d { aspect-ratio: 4 / 5; } }
+</style>
+</head>
+<body>
+<div class="tools"><button data-g="celadon">celadon</button><button data-g="tenmoku">tenmoku</button><button data-g="shino">shino</button><button data-g="ash">ash</button><button data-g="iron">iron</button><span id="fps"></span></div>
+<div class="pad">scroll</div>
+<figure class="kiln3d" id="kiln"><div data-kiln-stage></div><figcaption>Glaze: <span data-kiln-glaze></span></figcaption></figure>
+<div class="pad" style="height:120vh">end</div>
+<script type="module">
+  const glazes = {
+    celadon: { name: 'Celadon', style: '--g-base:#9fb9a1;--g-pool:#6c917c;--g-break:#cfdcc9' },
+    tenmoku: { name: 'Tenmoku', style: '--g-base:#2b1a12;--g-pool:#150c08;--g-break:#9a5226' },
+    shino: { name: 'Shino', style: '--g-base:#ecdcc7;--g-pool:#d8bfa2;--g-break:#e38a4f' },
+    ash: { name: 'Ash', style: '--g-base:#9a923f;--g-pool:#5f6b2b;--g-break:#cdbb63' },
+    iron: { name: 'Iron', style: '--g-base:#6b2817;--g-pool:#4a190d;--g-break:#b0603f' },
+  };
+  const q = new URLSearchParams(location.search);
+  const fig = document.getElementById('kiln');
+  if (q.has('poster')) { fig.classList.add('poster-mode'); fig.style.setProperty('--pw', (q.get('w') || 1400) + 'px'); fig.style.setProperty('--ph', (q.get('h') || 875) + 'px'); }
+  const { mountKiln } = await import('/theme/saggar/assets/js/kiln.js');
+  let frames = 0, acc = 0;
+  const kiln = await mountKiln(fig, { model: '/theme/saggar/assets/models/bottle-oven.glb', glazes, glaze: q.get('g') || 'celadon', lite: q.has('lite'), capture: q.has('poster'), onFrame: (dt) => { frames++; acc += dt; if (acc > 1) { document.getElementById('fps').textContent = Math.round(frames / acc) + ' fps'; window.__fps = frames / acc; frames = 0; acc = 0; } } });
+  window.kiln = kiln;
+  if (q.has('p')) kiln.setProgress(parseFloat(q.get('p')));
+  document.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => kiln.setGlaze(b.dataset.g));
+  window.kilnReady = true;
+</script>
+</body>
+</html>

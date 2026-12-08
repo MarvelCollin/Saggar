@@ -1,0 +1,8 @@
+{
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "esbuild": "^0.25.12",
+    "puppeteer-core": "^24.43.1",
+    "three": "^0.187.0"
+  }
+}

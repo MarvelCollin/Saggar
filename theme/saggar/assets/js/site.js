@@ -91,6 +91,7 @@
     paint(glaze);
     writeCards();
     writeCaption();
+    document.dispatchEvent(new CustomEvent("saggar:glaze", { detail: { glaze } }));
   }
 
   document.querySelectorAll("[data-tiles]").forEach((group) => {
@@ -219,13 +220,15 @@
     const move = () => {
       queued = false;
       const view = window.innerHeight;
-      parallax.forEach((img) => {
-        const box = img.parentElement.getBoundingClientRect();
+      const scroll = window.scrollY;
+      const boxes = parallax.map((img) => img.parentElement.getBoundingClientRect());
+      parallax.forEach((img, i) => {
+        const box = boxes[i];
         if (box.bottom < 0 || box.top > view) return;
         const progress = (box.top + box.height / 2 - view / 2) / (view + box.height);
         img.style.setProperty("--shift", `${(-8 + progress * 16).toFixed(2)}%`);
       });
-      floaters.forEach((el) => el.style.setProperty("--float", `${(Math.min(window.scrollY, view) * 0.18).toFixed(1)}px`));
+      floaters.forEach((el) => el.style.setProperty("--float", `${(Math.min(scroll, view) * 0.18).toFixed(1)}px`));
     };
     window.addEventListener("scroll", () => {
       if (!queued) {
@@ -234,6 +237,43 @@
       }
     }, { passive: true });
     move();
+  }
+
+  const kilnFigure = document.querySelector("[data-kiln]");
+  if (kilnFigure && !reduced && "IntersectionObserver" in window && "WebGLRenderingContext" in window) {
+    const lite =
+      window.matchMedia("(max-width: 899px)").matches ||
+      (navigator.hardwareConcurrency || 8) <= 4 ||
+      (navigator.deviceMemory || 8) <= 4;
+    const mount = () =>
+      import(kilnFigure.dataset.kilnModule)
+        .then(({ mountKiln }) =>
+          mountKiln(kilnFigure, {
+            model: kilnFigure.dataset.kilnModel,
+            glazes: data ? data.glazes : null,
+            glaze: state.glaze,
+            lite,
+          })
+        )
+        .then((kiln) => {
+          kilnFigure.querySelector(".kiln3d__poster img").setAttribute("aria-hidden", "true");
+          document.addEventListener("saggar:glaze", (event) => kiln.setGlaze(event.detail.glaze));
+        })
+        .catch(() => kilnFigure.classList.add("is-static"));
+    const watch = () => {
+      const near = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          near.disconnect();
+          mount();
+        },
+        { rootMargin: "600px 0px" }
+      );
+      near.observe(kilnFigure);
+    };
+    const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(watch, { timeout: 2000 }) : window.setTimeout(watch, 200));
+    if (document.readyState === "complete") idle();
+    else window.addEventListener("load", idle, { once: true });
   }
 
   if (window.jQuery) {

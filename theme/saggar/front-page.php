@@ -44,6 +44,20 @@ $tiles_for = [
 
     <section class="split-word" aria-labelledby="make-title">
         <p class="giant giant--split" aria-hidden="true"><span>firing</span><span class="rule rule--giant"></span><span><?php echo (int) $firing['number']; ?></span></p>
+        <figure class="kiln3d" data-kiln data-kiln-module="<?php echo esc_url(saggar_asset('assets/js/kiln.js')); ?>" data-kiln-model="<?php echo esc_url(saggar_asset('assets/models/bottle-oven.glb')); ?>">
+            <div class="kiln3d__view">
+                <picture class="kiln3d__poster">
+                    <source media="(max-width: 899px)" srcset="<?php echo esc_url(saggar_media('kiln-poster-tall', 720)); ?>" width="720" height="900">
+                    <img src="<?php echo esc_url(saggar_media('kiln-poster-wide', 1400)); ?>" srcset="<?php echo esc_url(saggar_media('kiln-poster-wide', 720)); ?> 720w, <?php echo esc_url(saggar_media('kiln-poster-wide', 1400)); ?> 1400w" sizes="100vw" width="1400" height="875" alt="A Longton bottle oven cut open to show the saggars stacked inside for Firing <?php echo (int) $firing['number']; ?>" loading="lazy" decoding="async">
+                </picture>
+                <div class="kiln3d__stage" data-kiln-stage></div>
+            </div>
+            <figcaption class="kiln3d__caption">
+                <span>(Bottle oven, Firing <?php echo (int) $firing['number']; ?>)</span>
+                <span>Ware glazed <span data-kiln-glaze><?php echo esc_html(strtolower(SAGGAR_GLAZES[$glaze]['name'])); ?></span></span>
+                <span class="kiln3d__hint">Scroll or drag to turn</span>
+            </figcaption>
+        </figure>
         <div class="split-word__row">
             <h2 id="make-title" class="label">(What we make)</h2>
             <p>Plates, bowls, cups and serving pieces for everyday tables, in five glazes. When a glaze sells out it is gone until the next firing that carries it.</p>

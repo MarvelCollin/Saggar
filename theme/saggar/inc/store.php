@@ -117,6 +117,12 @@ function saggar_live_data(): array
     return ['glazes' => $glazes, 'products' => saggar_catalog()];
 }
 
+function saggar_asset(string $path): string
+{
+    $file = get_theme_file_path($path);
+    return add_query_arg('ver', file_exists($file) ? filemtime($file) : SAGGAR_VERSION, get_theme_file_uri($path));
+}
+
 function saggar_media(string $name, int $width = 1400): string
 {
     return get_theme_file_uri("assets/media/{$name}-{$width}.webp");
