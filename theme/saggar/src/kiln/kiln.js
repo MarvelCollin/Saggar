@@ -247,6 +247,22 @@ function skyEnvironment(renderer) {
 
 export async function mountKiln(figure, options) {
   const { model, modelData, glazes, glaze: initialGlaze = 'celadon', lite = false, onFrame } = options;
+  let lastScroll = 0;
+  const onScroll = () => {
+    lastScroll = performance.now();
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const nextTask = () =>
+    new Promise((resolve) => {
+      const go = () => {
+        const quiet = performance.now() - lastScroll;
+        if (quiet < 250) setTimeout(go, 260 - quiet);
+        else if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 400 });
+        else setTimeout(resolve, 0);
+      };
+      go();
+    });
+  await nextTask();
   const loading = import('./load.js').then(({ loadModel }) => loadModel(model, modelData));
   const stage = figure.querySelector('[data-kiln-stage]') || figure;
   const renderer = new WebGLRenderer({ antialias: !lite, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!options.capture });
@@ -302,6 +318,7 @@ export async function mountKiln(figure, options) {
   const innerPlanes = [new Plane(new Vector3(1, 0, 0), 0), new Plane(new Vector3(-1, 0, 0), 0)];
 
   const gltf = await loading;
+  await nextTask();
   const kiln = new Object3D();
   kiln.add(gltf.scene);
   scene.add(kiln);
@@ -356,6 +373,7 @@ export async function mountKiln(figure, options) {
     }
   }
 
+  await nextTask();
   const clay = capMaterial(new MeshStandardMaterial({ name: 'fireclay', color: 0xffffff, roughness: 0.92 }), CAPS.clay, innerPlanes);
   const current = { slug: initialGlaze, colors: readGlaze(glazes, initialGlaze) };
   const glazeMat = glazeMaterial(current.colors);
@@ -397,6 +415,7 @@ export async function mountKiln(figure, options) {
     }
   });
   kiln.add(saggars, bowls);
+  await nextTask();
 
   const sprites = [];
   const glowTex = glowTexture();
@@ -579,7 +598,6 @@ export async function mountKiln(figure, options) {
   seen.observe(figure);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
-  const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
   await nextTask();
   if (!lite) scene.environment = skyEnvironment(renderer);
   for (const material of materials.values()) {
@@ -603,10 +621,15 @@ export async function mountKiln(figure, options) {
   scene.traverse((o) => {
     if (o.isMesh && o.visible) meshes.push(o);
   });
-  for (let i = 0; i < meshes.length; i += 2) {
+  for (const mesh of meshes) {
+    await nextTask();
+    if (mesh.isInstancedMesh) mesh.computeBoundingSphere();
+    else if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  }
+  for (let i = 0; i < meshes.length; i++) {
     await nextTask();
     meshes.forEach((mesh, j) => {
-      mesh.visible = j >= i && j < i + 2;
+      mesh.visible = j === i;
     });
     renderer.render(scene, camera);
   }
@@ -615,6 +638,7 @@ export async function mountKiln(figure, options) {
   });
   await nextTask();
   ready = true;
+  window.removeEventListener('scroll', onScroll);
   frame(performance.now());
   figure.classList.add('is-live');
   start();

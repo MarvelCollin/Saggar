@@ -331,11 +331,19 @@
       (navigator.deviceMemory || 8) <= 4;
     const model = lite ? kilnFigure.dataset.kilnModelLite : kilnFigure.dataset.kilnModel;
     let mounted = false;
+    let lastScroll = 0;
+    window.addEventListener("scroll", () => (lastScroll = performance.now()), { passive: true });
+    const whenQuiet = (fn) => {
+      const quiet = performance.now() - lastScroll;
+      if (quiet < 250) window.setTimeout(() => whenQuiet(fn), 260 - quiet);
+      else fn();
+    };
     const mount = () => {
       if (mounted) return;
       mounted = true;
       const modelData = fetch(model).then((response) => (response.ok ? response.arrayBuffer() : null)).catch(() => null);
-      import(kilnFigure.dataset.kilnModule)
+      new Promise(whenQuiet)
+        .then(() => import(kilnFigure.dataset.kilnModule))
         .then(({ mountKiln }) => mountKiln(kilnFigure, { model, modelData, glazes: data ? data.glazes : null, glaze: state.glaze, lite }))
         .then((kiln) => {
           kilnFigure.querySelector(".kiln3d__poster img").setAttribute("aria-hidden", "true");
