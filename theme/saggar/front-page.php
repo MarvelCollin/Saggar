@@ -44,7 +44,7 @@ $tiles_for = [
 
     <section class="split-word" aria-labelledby="make-title">
         <p class="giant giant--split" aria-hidden="true"><span>firing</span><span class="rule rule--giant"></span><span><?php echo (int) $firing['number']; ?></span></p>
-        <figure class="kiln3d" data-kiln data-kiln-module="<?php echo esc_url(saggar_asset('assets/js/kiln.js')); ?>" data-kiln-model="<?php echo esc_url(saggar_asset('assets/models/bottle-oven.glb')); ?>">
+        <figure class="kiln3d" data-kiln data-kiln-module="<?php echo esc_url(saggar_asset('assets/js/kiln/kiln.js')); ?>" data-kiln-model="<?php echo esc_url(saggar_asset('assets/models/bottle-oven.glb')); ?>" data-kiln-model-lite="<?php echo esc_url(saggar_asset('assets/models/bottle-oven-lite.glb')); ?>">
             <div class="kiln3d__view">
                 <picture class="kiln3d__poster">
                     <source media="(max-width: 899px)" srcset="<?php echo esc_url(saggar_media('kiln-poster-tall', 720)); ?>" width="720" height="900">

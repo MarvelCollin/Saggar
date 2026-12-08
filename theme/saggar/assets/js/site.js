@@ -323,26 +323,26 @@
   }
 
   const kilnFigure = document.querySelector("[data-kiln]");
-  if (kilnFigure && !reduced && "IntersectionObserver" in window && "WebGLRenderingContext" in window) {
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (kilnFigure && !reduced && !saveData && "IntersectionObserver" in window && "WebGLRenderingContext" in window) {
     const lite =
       window.matchMedia("(max-width: 899px)").matches ||
       (navigator.hardwareConcurrency || 8) <= 4 ||
       (navigator.deviceMemory || 8) <= 4;
-    const mount = () =>
+    const model = lite ? kilnFigure.dataset.kilnModelLite : kilnFigure.dataset.kilnModel;
+    let mounted = false;
+    const mount = () => {
+      if (mounted) return;
+      mounted = true;
+      const modelData = fetch(model).then((response) => (response.ok ? response.arrayBuffer() : null)).catch(() => null);
       import(kilnFigure.dataset.kilnModule)
-        .then(({ mountKiln }) =>
-          mountKiln(kilnFigure, {
-            model: kilnFigure.dataset.kilnModel,
-            glazes: data ? data.glazes : null,
-            glaze: state.glaze,
-            lite,
-          })
-        )
+        .then(({ mountKiln }) => mountKiln(kilnFigure, { model, modelData, glazes: data ? data.glazes : null, glaze: state.glaze, lite }))
         .then((kiln) => {
           kilnFigure.querySelector(".kiln3d__poster img").setAttribute("aria-hidden", "true");
           document.addEventListener("saggar:glaze", (event) => kiln.setGlaze(event.detail.glaze));
         })
         .catch(() => kilnFigure.classList.add("is-static"));
+    };
     const watch = () => {
       const near = new IntersectionObserver(
         (entries) => {
@@ -350,13 +350,14 @@
           near.disconnect();
           mount();
         },
-        { rootMargin: "600px 0px" }
+        { rootMargin: "150% 0px" }
       );
       near.observe(kilnFigure);
+      const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
+      window.setTimeout(() => idle(mount, { timeout: 4000 }), 2500);
     };
-    const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(watch, { timeout: 2000 }) : window.setTimeout(watch, 200));
-    if (document.readyState === "complete") idle();
-    else window.addEventListener("load", idle, { once: true });
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true });
   }
 
   const count = document.querySelector(".bar__count");

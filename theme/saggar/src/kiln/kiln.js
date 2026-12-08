@@ -9,17 +9,19 @@ import {
   Euler,
   Fog,
   HemisphereLight,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
   InstancedMesh,
   MathUtils,
   Matrix4,
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
-  NormalBlending,
   Object3D,
   BufferAttribute,
   BufferGeometry,
   PCFShadowMap,
+  PlaneGeometry,
   PerspectiveCamera,
   Plane,
   PMREMGenerator,
@@ -30,11 +32,11 @@ import {
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
+  UniformsLib,
+  UniformsUtils,
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { BUNG_RINGS, FIREMOUTHS, FIREMOUTH_DEPTH, OVEN, SAGGAR } from './constants.js';
 
 const PAGE = 0x2e0f06;
@@ -162,6 +164,63 @@ function glowTexture() {
   return texture;
 }
 
+function smokeColumn(count, texture) {
+  const plane = new PlaneGeometry(1, 1);
+  const geometry = new InstancedBufferGeometry();
+  geometry.index = plane.index;
+  geometry.setAttribute('position', plane.attributes.position);
+  geometry.setAttribute('uv', plane.attributes.uv);
+  const seeds = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    seeds.set([i / count, (Math.random() - 0.5) * 0.6, Math.random(), Math.random() * Math.PI * 2], i * 4);
+  }
+  geometry.setAttribute('aSeed', new InstancedBufferAttribute(seeds, 4));
+  geometry.instanceCount = count;
+  const material = new ShaderMaterial({
+    uniforms: UniformsUtils.merge([UniformsLib.fog, { uTime: { value: 0 }, uMap: { value: null }, uColor: { value: new Color(0x8d817a) } }]),
+    vertexShader: `#include <common>
+#include <fog_pars_vertex>
+uniform float uTime;
+attribute vec4 aSeed;
+varying vec2 vUv;
+varying float vAlpha;
+void main() {
+	float life = fract( uTime * 0.07 + aSeed.x );
+	vec3 center = vec3( life * life * 6.0 + ( aSeed.z - 0.5 ) * 0.6, 13.6 + life * 8.0, -0.35 * life * life * 6.0 );
+	float scale = 1.1 + life * 5.5;
+	float turn = aSeed.w + aSeed.y * uTime;
+	vec2 corner = position.xy * scale;
+	corner = vec2( corner.x * cos( turn ) - corner.y * sin( turn ), corner.x * sin( turn ) + corner.y * cos( turn ) );
+	vec4 mvPosition = modelViewMatrix * vec4( center, 1.0 );
+	mvPosition.xy += corner;
+	gl_Position = projectionMatrix * mvPosition;
+	vUv = uv;
+	vAlpha = 0.34 * sin( PI * min( 1.0, life * 1.15 ) ) * ( 1.0 - life * 0.4 );
+	#include <fog_vertex>
+}`,
+    fragmentShader: `#include <common>
+#include <fog_pars_fragment>
+uniform sampler2D uMap;
+uniform vec3 uColor;
+varying vec2 vUv;
+varying float vAlpha;
+void main() {
+	vec4 puff = texture2D( uMap, vUv );
+	gl_FragColor = vec4( uColor * puff.rgb, puff.a * vAlpha );
+	#include <tonemapping_fragment>
+	#include <colorspace_fragment>
+	#include <fog_fragment>
+}`,
+    transparent: true,
+    depthWrite: false,
+    fog: true,
+  });
+  material.uniforms.uMap.value = texture;
+  const mesh = new Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
 function skyEnvironment(renderer) {
   const scene = new Scene();
   const sky = new Mesh(
@@ -187,7 +246,8 @@ function skyEnvironment(renderer) {
 }
 
 export async function mountKiln(figure, options) {
-  const { model, glazes, glaze: initialGlaze = 'celadon', lite = false, onFrame } = options;
+  const { model, modelData, glazes, glaze: initialGlaze = 'celadon', lite = false, onFrame } = options;
+  const loading = import('./load.js').then(({ loadModel }) => loadModel(model, modelData));
   const stage = figure.querySelector('[data-kiln-stage]') || figure;
   const renderer = new WebGLRenderer({ antialias: !lite, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!options.capture });
   const maxRatio = lite ? 1 : 1.5;
@@ -234,18 +294,14 @@ export async function mountKiln(figure, options) {
 
   const fireLight = new PointLight(0xff7a30, 0, 9, 1.6);
   fireLight.position.set(0, 1.4, 0);
-  scene.add(fireLight);
   const mouthLight = new PointLight(0xff8a3a, 0, 7, 1.8);
   mouthLight.position.set(0, 0.8, OVEN.outer + 1.4);
-  scene.add(mouthLight);
+  if (!lite) scene.add(fireLight, mouthLight);
 
   const planes = [new Plane(new Vector3(1, 0, 0), 0), new Plane(new Vector3(-1, 0, 0), 0)];
   const innerPlanes = [new Plane(new Vector3(1, 0, 0), 0), new Plane(new Vector3(-1, 0, 0), 0)];
 
-  const loader = new GLTFLoader();
-  if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(2);
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(model);
+  const gltf = await loading;
   const kiln = new Object3D();
   kiln.add(gltf.scene);
   scene.add(kiln);
@@ -284,7 +340,7 @@ export async function mountKiln(figure, options) {
     }
     if (name === 'ovenInner') {
       material.emissive = new Color(0xff6a20);
-      material.emissiveIntensity = 0.05;
+      material.emissiveIntensity = lite ? 0.22 : 0.05;
     }
     mesh.material = material;
     materials.set(name, material);
@@ -355,17 +411,8 @@ export async function mountKiln(figure, options) {
     sprites.push(sprite);
   }
 
-  const puffs = [];
-  const puffTex = puffTexture();
-  const puffCount = lite ? 6 : 22;
-  for (let i = 0; i < puffCount; i++) {
-    const material = new SpriteMaterial({ map: puffTex, color: 0x8d817a, transparent: true, depthWrite: false, blending: NormalBlending, opacity: 0, fog: true });
-    const sprite = new Sprite(material);
-    sprite.userData = { offset: i / puffCount, spin: (Math.random() - 0.5) * 0.6, jitter: Math.random() };
-    material.rotation = Math.random() * Math.PI * 2;
-    scene.add(sprite);
-    puffs.push(sprite);
-  }
+  const smoke = smokeColumn(lite ? 10 : 22, puffTexture());
+  scene.add(smoke);
 
   const state = { progress: 0, drag: 0, velocity: 0, dragging: false, lastX: 0, visible: true, frames: 0, activeFrames: 0, slow: 0, time: 0, glazeChanged: true };
 
@@ -472,14 +519,7 @@ export async function mountKiln(figure, options) {
       s.material.opacity = 0.55 + 0.25 * Math.sin(t * (7 + i) + i);
     });
 
-    puffs.forEach((puff) => {
-      const life = (t * 0.07 + puff.userData.offset) % 1;
-      puff.position.set(life * life * 6 + (puff.userData.jitter - 0.5) * 0.6, 13.6 + life * 8, -0.35 * life * life * 6);
-      const scale = 1.1 + life * 5.5;
-      puff.scale.set(scale, scale, 1);
-      puff.material.opacity = 0.34 * Math.sin(Math.PI * Math.min(1, life * 1.15)) * (1 - life * 0.4);
-      puff.material.rotation += puff.userData.spin * dt;
-    });
+    smoke.material.uniforms.uTime.value = t;
 
     renderer.render(scene, camera);
     onFrame?.(dt);

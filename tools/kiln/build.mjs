@@ -1,18 +1,23 @@
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { statSync } from 'node:fs';
+import { readdirSync, rmSync, statSync, mkdirSync } from 'node:fs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const outfile = path.join(root, 'theme/saggar/assets/js/kiln.js');
+const outdir = path.join(root, 'theme/saggar/assets/js/kiln');
+rmSync(outdir, { recursive: true, force: true });
+mkdirSync(outdir, { recursive: true });
+rmSync(path.join(root, 'theme/saggar/assets/js/kiln.js'), { force: true });
 await build({
   entryPoints: [path.join(root, 'theme/saggar/src/kiln/kiln.js')],
   bundle: true,
+  splitting: true,
   format: 'esm',
   minify: true,
   target: 'es2020',
   legalComments: 'none',
-  outfile,
+  outdir,
+  chunkNames: '[name]-[hash]',
   logLevel: 'warning',
 });
-console.log(`kiln.js ${(statSync(outfile).size / 1024).toFixed(0)} KB`);
+for (const file of readdirSync(outdir)) console.log(`${file} ${(statSync(path.join(outdir, file)).size / 1024).toFixed(0)} KB`);
