@@ -297,26 +297,43 @@
   const floaters = Array.from(document.querySelectorAll("[data-float]"));
   if (!reduced && (parallax.length || floaters.length)) {
     let queued = false;
+    let view = window.innerHeight;
+    let frames = [];
+    const measure = () => {
+      view = window.innerHeight;
+      const scroll = window.scrollY;
+      frames = parallax.map((img) => {
+        const box = img.parentElement.getBoundingClientRect();
+        return { top: box.top + scroll, height: box.height };
+      });
+    };
     const move = () => {
       queued = false;
-      const view = window.innerHeight;
       const scroll = window.scrollY;
-      const boxes = parallax.map((img) => img.parentElement.getBoundingClientRect());
       parallax.forEach((img, i) => {
-        const box = boxes[i];
-        if (box.bottom < 0 || box.top > view) return;
-        const progress = (box.top + box.height / 2 - view / 2) / (view + box.height);
+        const frame = frames[i];
+        if (!frame) return;
+        const top = frame.top - scroll;
+        if (top + frame.height < 0 || top > view) return;
+        const progress = (top + frame.height / 2 - view / 2) / (view + frame.height);
         img.style.setProperty("--shift", `${(-8 + progress * 16).toFixed(2)}%`);
       });
       floaters.forEach((el) => el.style.setProperty("--float", `${(Math.min(scroll, view) * 0.18).toFixed(1)}px`));
     };
-    window.addEventListener("scroll", () => {
+    const queue = () => {
       if (!queued) {
         queued = true;
         window.requestAnimationFrame(move);
       }
-    }, { passive: true });
-    move();
+    };
+    const remeasure = () => {
+      measure();
+      queue();
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(document.body);
+    else window.addEventListener("resize", remeasure, { passive: true });
+    window.requestAnimationFrame(remeasure);
   }
 
   const kilnFigure = document.querySelector("[data-kiln]");
