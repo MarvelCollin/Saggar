@@ -9,6 +9,12 @@ const SAGGAR_FIRING = [
     'next_on' => 'Saturday 3 January',
 ];
 
+const SAGGAR_STUDIO = [
+    'street'   => 'Unit 4, Uttoxeter Road',
+    'postcode' => 'ST3 1PH',
+    'email'    => 'studio@saggar.test',
+];
+
 function saggar_catalog(): array
 {
     static $catalog = null;

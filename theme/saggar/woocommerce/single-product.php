@@ -9,6 +9,9 @@ while (have_posts()) :
     $slug = $product->get_slug();
     $glaze = saggar_request_glaze('attribute_pa_glaze', $product instanceof WC_Product_Variable ? ($product->get_default_attributes()['pa_glaze'] ?? 'celadon') : 'celadon');
     $item = saggar_catalog()[$slug] ?? null;
+    if (isset(WC()->structured_data)) {
+        WC()->structured_data->generate_product_data($product);
+    }
     ?>
     <main id="main" class="split split--page">
         <div class="split__read">
