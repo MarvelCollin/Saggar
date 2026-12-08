@@ -161,6 +161,8 @@ add_action('wp', function () {
 
 add_action('wp_head', function () {
     if (saggar_seo_noindex()) {
+        printf('<meta name="description" content="%s">' . "
+", esc_attr(saggar_seo_trim(sprintf(__('%1$s: %2$s', 'saggar'), wp_get_document_title(), get_bloginfo('description')))));
         return;
     }
     $seo = saggar_seo_context();
