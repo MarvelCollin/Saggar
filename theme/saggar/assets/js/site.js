@@ -307,9 +307,12 @@
   });
 
   document.querySelectorAll("[data-clock]").forEach((clock) => {
-    const format = new Intl.DateTimeFormat("en-GB", { timeZone: clock.dataset.clock, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    const offset = Number(clock.dataset.clock) * 1000;
+    const two = (n) => String(n).padStart(2, "0");
     const tick = () => {
-      clock.textContent = format.format(new Date()).toUpperCase();
+      const local = new Date(Date.now() + offset);
+      const hours = local.getUTCHours();
+      clock.textContent = `${two(hours % 12 || 12)}:${two(local.getUTCMinutes())}:${two(local.getUTCSeconds())} ${hours < 12 ? "AM" : "PM"}`;
     };
     tick();
     window.setInterval(tick, 1000);
