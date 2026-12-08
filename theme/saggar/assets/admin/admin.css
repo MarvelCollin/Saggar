@@ -1,0 +1,37 @@
+.saggar-today {
+    margin: 0;
+}
+
+.saggar-today__row {
+    display: grid;
+    grid-template-columns: 9.5em 1fr;
+    gap: 4px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.saggar-today__row dt {
+    font-weight: 600;
+    color: #50575e;
+}
+
+.saggar-today__row dd {
+    margin: 0;
+}
+
+.saggar-today__row.is-busy dd a {
+    font-weight: 600;
+}
+
+.saggar-today__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 2px;
+}
+
+@media (max-width: 480px) {
+    .saggar-today__row {
+        grid-template-columns: 1fr;
+    }
+}
