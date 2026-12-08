@@ -248,30 +248,7 @@ update_option('woocommerce_bacs_settings', array_merge((array) get_option('wooco
     'description' => 'Pay by bank transfer. Your order ships when the money clears. Demo store.',
 ]));
 
-$shipping_page = get_page_by_path('shipping-returns');
-wp_insert_post([
-    'ID'           => $shipping_page ? $shipping_page->ID : 0,
-    'post_type'    => 'page',
-    'post_status'  => 'publish',
-    'post_title'   => 'Shipping & returns',
-    'post_name'    => 'shipping-returns',
-    'post_content' => implode("\n\n", [
-        '<!-- wp:paragraph --><p><em>Demo store: Saggar is a portfolio project and these terms are sample text.</em></p><!-- /wp:paragraph -->',
-        '<!-- wp:heading --><h2>When your order leaves</h2><!-- /wp:heading -->',
-        '<!-- wp:paragraph --><p>We pack on Mondays and Thursdays. Each piece is wrapped in recycled paper and boxed in corrugated card with no plastic fill. Orders placed on kiln opening day may take up to a week to leave the studio.</p><!-- /wp:paragraph -->',
-        '<!-- wp:heading --><h2>Delivery costs</h2><!-- /wp:heading -->',
-        '<!-- wp:list --><ul><li>United Kingdom: £6.50 by Royal Mail Tracked 48, free over £120.</li><li>Europe: £18, tracked, 4 to 8 working days. Import duties may be charged on arrival.</li><li>Rest of the world: £32, tracked, 7 to 15 working days.</li></ul><!-- /wp:list -->',
-        '<!-- wp:heading --><h2>Breakages</h2><!-- /wp:heading -->',
-        '<!-- wp:paragraph --><p>If something arrives broken, send a photograph of the piece and the box within 7 days of delivery and we will replace it from the same firing if one is left, or refund it in full.</p><!-- /wp:paragraph -->',
-        '<!-- wp:heading --><h2>Returns</h2><!-- /wp:heading -->',
-        '<!-- wp:paragraph --><p>You can return unused pieces within 30 days. Post them back to the studio at your own cost and we refund the price of the pieces within 5 working days of receiving them. Seconds sold at the kiln opening are not returnable.</p><!-- /wp:paragraph -->',
-    ]),
-]);
-
-$privacy_id = (int) get_option('wp_page_for_privacy_policy');
-if ($privacy_id) {
-    wp_update_post(['ID' => $privacy_id, 'post_status' => 'publish', 'post_title' => 'Privacy']);
-}
+require __DIR__ . '/setup-pages.php';
 
 wp_delete_post(1, true);
 $sample_page = get_page_by_path('sample-page');
