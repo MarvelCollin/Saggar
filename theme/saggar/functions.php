@@ -9,6 +9,7 @@ require_once __DIR__ . '/inc/stock.php';
 require_once __DIR__ . '/inc/seo.php';
 require_once __DIR__ . '/inc/emails.php';
 require_once __DIR__ . '/inc/admin.php';
+require_once __DIR__ . '/inc/security.php';
 
 const SAGGAR_VERSION = '1.0.0';
 
