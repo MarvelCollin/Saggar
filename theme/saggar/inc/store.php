@@ -331,13 +331,14 @@ function saggar_picture(string $name, string $alt, array $args = []): string
     $priority = $args['eager'] ?? false ? " fetchpriority='high'" : '';
     $path = get_theme_file_path("assets/media/{$name}-1400.webp");
     [$w, $h] = file_exists($path) ? getimagesize($path) : [1400, 1400];
+    $widths = file_exists(get_theme_file_path("assets/media/{$name}-1080.webp")) ? [720, 1080] : [720];
+    $srcset = array_map(fn($width) => esc_url(saggar_media($name, $width)) . " {$width}w", $widths);
+    $srcset[] = esc_url(saggar_media($name, 1400)) . " {$w}w";
     return sprintf(
-        "<img class='%s' src='%s' srcset='%s 720w, %s %dw' sizes='%s' width='%d' height='%d' alt='%s' loading='%s' decoding='async'%s>",
+        "<img class='%s' src='%s' srcset='%s' sizes='%s' width='%d' height='%d' alt='%s' loading='%s' decoding='async'%s>",
         esc_attr($class),
         esc_url(saggar_media($name, 1400)),
-        esc_url(saggar_media($name, 720)),
-        esc_url(saggar_media($name, 1400)),
-        $w,
+        implode(', ', $srcset),
         esc_attr($sizes),
         $w,
         $h,
