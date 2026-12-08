@@ -1,0 +1,24 @@
+<IfModule mod_mime.c>
+	AddType model/gltf-binary .glb
+	AddType font/woff2 .woff2
+	AddType image/avif .avif
+</IfModule>
+
+<IfModule mod_filter.c>
+	AddOutputFilterByType DEFLATE model/gltf-binary image/svg+xml text/css text/javascript application/javascript
+</IfModule>
+
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresByType model/gltf-binary "access plus 1 year"
+	ExpiresByType text/javascript "access plus 1 year"
+	ExpiresByType application/javascript "access plus 1 year"
+	ExpiresByType text/css "access plus 1 year"
+	ExpiresByType font/woff2 "access plus 1 year"
+	ExpiresByType image/webp "access plus 1 month"
+	ExpiresByType image/avif "access plus 1 month"
+	ExpiresByType image/png "access plus 1 month"
+	ExpiresByType image/jpeg "access plus 1 month"
+	ExpiresByType video/webm "access plus 1 month"
+	ExpiresByType video/mp4 "access plus 1 month"
+</IfModule>
