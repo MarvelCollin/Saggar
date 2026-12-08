@@ -103,7 +103,7 @@ function saggar_seo_context(): ?array
 
     if (is_singular()) {
         $post = get_queried_object();
-        $text = has_excerpt($post) ? get_the_excerpt($post) : $post->post_content;
+        $text = has_excerpt($post) ? get_the_excerpt($post) : saggar_seo_body_text($post->post_content);
         return [
             'title'       => wp_get_document_title(),
             'description' => saggar_seo_trim(strip_shortcodes(excerpt_remove_blocks($text)) ?: $fallback),
@@ -114,6 +114,13 @@ function saggar_seo_context(): ?array
     }
 
     return null;
+}
+
+function saggar_seo_body_text(string $content): string
+{
+    $blocks = array_filter(parse_blocks($content), fn($block) => in_array($block['blockName'], ['core/paragraph', 'core/list'], true) && stripos($block['innerHTML'], 'portfolio project') === false);
+    $text = implode(' ', array_map(fn($block) => wp_strip_all_tags(render_block($block)), $blocks));
+    return $text !== '' ? $text : $content;
 }
 
 function saggar_seo_shop_description(): string
@@ -128,6 +135,29 @@ function saggar_seo_noindex(): bool
     }
     return function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
 }
+
+function saggar_seo_image_size(string $url): ?array
+{
+    $roots = [get_theme_file_uri() => get_theme_file_path()];
+    $uploads = wp_get_upload_dir();
+    $roots[$uploads['baseurl']] = $uploads['basedir'];
+    foreach ($roots as $base => $dir) {
+        if (str_starts_with($url, $base)) {
+            $path = $dir . substr($url, strlen($base));
+            $size = is_readable($path) ? getimagesize($path) : false;
+            return $size ? [$size[0], $size[1], $size['mime']] : null;
+        }
+    }
+    return null;
+}
+
+add_filter('language_attributes', fn(string $output): string => str_replace('lang="en-US"', 'lang="en-GB"', $output));
+
+add_action('wp', function () {
+    if (saggar_seo_noindex()) {
+        remove_action('wp_head', 'rel_canonical');
+    }
+});
 
 add_action('wp_head', function () {
     if (saggar_seo_noindex()) {
@@ -146,6 +176,7 @@ add_action('wp_head', function () {
         ['property', 'og:description', $seo['description']],
         ['property', 'og:url', $seo['url']],
         ['property', 'og:image', $seo['image']],
+        ...(($size = saggar_seo_image_size($seo['image'])) ? [['property', 'og:image:width', $size[0]], ['property', 'og:image:height', $size[1]], ['property', 'og:image:type', $size[2]]] : []),
         ['name', 'twitter:card', 'summary_large_image'],
         ['name', 'twitter:title', $seo['title']],
         ['name', 'twitter:description', $seo['description']],
@@ -558,12 +589,46 @@ function saggar_seo_woocommerce_graph(): array
     return array_values(array_filter(WC()->structured_data->get_data(), fn($node) => ($node['@type'] ?? '') !== 'WebSite'));
 }
 
+function saggar_seo_shelf_graph(): array
+{
+    global $wp_query;
+    $shop = wc_get_page_permalink('shop');
+    $crumbs = [['@type' => 'ListItem', 'position' => 1, 'name' => __('Home', 'saggar'), 'item' => home_url('/')], ['@type' => 'ListItem', 'position' => 2, 'name' => get_the_title(wc_get_page_id('shop')), 'item' => $shop]];
+    $term = get_queried_object();
+    if ($term instanceof WP_Term && !saggar_seo_is_shelf_term($term)) {
+        $crumbs[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $term->name, 'item' => get_term_link($term)];
+    }
+    $items = [];
+    foreach ($wp_query->posts as $index => $post) {
+        $items[] = ['@type' => 'ListItem', 'position' => $index + 1, 'url' => get_permalink($post), 'name' => get_the_title($post)];
+    }
+    return [
+        ['@type' => 'BreadcrumbList', 'itemListElement' => $crumbs],
+        ['@type' => 'ItemList', 'itemListOrder' => 'https://schema.org/ItemListUnordered', 'numberOfItems' => count($items), 'itemListElement' => $items],
+    ];
+}
+
 function saggar_seo_page_graph(): array
 {
+    if (function_exists('is_shop') && (is_shop() || is_product_taxonomy()) && !is_search()) {
+        return saggar_seo_shelf_graph();
+    }
     if (!is_front_page()) {
         return [];
     }
     return [[
+        '@type'      => 'WebSite',
+        '@id'        => saggar_seo_id('website'),
+        'name'       => get_bloginfo('name'),
+        'url'        => home_url('/'),
+        'inLanguage' => 'en-GB',
+        'publisher'  => saggar_seo_ref('organization'),
+        'potentialAction' => [
+            '@type'       => 'SearchAction',
+            'target'      => ['@type' => 'EntryPoint', 'urlTemplate' => add_query_arg(['post_type' => 'product'], home_url('/')) . '&s={search_term_string}'],
+            'query-input' => 'required name=search_term_string',
+        ],
+    ], [
         '@type'       => 'Store',
         'name'        => get_bloginfo('name'),
         'description' => get_bloginfo('description'),
