@@ -311,11 +311,11 @@
     const two = (n) => String(n).padStart(2, "0");
     const tick = () => {
       const local = new Date(Date.now() + offset);
-      const hours = local.getUTCHours();
-      clock.textContent = `${two(hours % 12 || 12)}:${two(local.getUTCMinutes())}:${two(local.getUTCSeconds())} ${hours < 12 ? "AM" : "PM"}`;
+      const text = `${two(local.getUTCHours())}:${two(local.getUTCMinutes())}`;
+      if (clock.textContent !== text) clock.textContent = text;
+      window.setTimeout(tick, 60000 - (local.getTime() % 60000) + 50);
     };
     tick();
-    window.setInterval(tick, 1000);
   });
 
   const parallax = Array.from(document.querySelectorAll("[data-parallax] img"));

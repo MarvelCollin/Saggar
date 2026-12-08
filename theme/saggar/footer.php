@@ -6,7 +6,7 @@ $firing = saggar_firing();
     <div class="foot__top">
         <p class="foot__mark" aria-hidden="true">saggar</p>
         <a class="pill pill--dark" href="mailto:<?php echo esc_attr($studio_email); ?>"><?php esc_html_e('Write to us', 'saggar'); ?> <span aria-hidden="true">↗</span></a>
-        <p class="foot__clock"><?php esc_html_e('Longton', 'saggar'); ?><br><?php $london = new DateTime('now', new DateTimeZone('Europe/London')); ?><span data-clock="<?php echo esc_attr((string) $london->getOffset()); ?>"><?php echo esc_html($london->format('h:i:s A')); ?></span></p>
+        <p class="foot__clock"><?php esc_html_e('Longton', 'saggar'); ?><br><?php $london = new DateTime('now', new DateTimeZone('Europe/London')); ?><span data-clock="<?php echo esc_attr((string) $london->getOffset()); ?>"><?php echo esc_html($london->format('H:i')); ?></span></p>
     </div>
     <div class="foot__cols">
         <div class="foot__col">
