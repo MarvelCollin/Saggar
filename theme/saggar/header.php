@@ -9,7 +9,8 @@
 <?php wp_body_open(); ?>
 <a class="skip" href="#main"><?php esc_html_e('Skip to content', 'saggar'); ?></a>
 <header class="nav">
-    <nav class="nav__main" aria-label="<?php esc_attr_e('Main', 'saggar'); ?>">
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="nav__burger" aria-hidden="true"></span><?php esc_html_e('Menu', 'saggar'); ?></button>
+    <nav class="nav__main" id="site-menu" aria-label="<?php esc_attr_e('Main', 'saggar'); ?>">
         <?php echo saggar_menu('primary'); ?>
     </nav>
     <?php if (!is_front_page()) : ?>

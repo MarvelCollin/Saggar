@@ -81,6 +81,12 @@ while (have_posts()) :
             </div>
         </div>
     </main>
+    <?php if ($product->is_purchasable() && $product->is_in_stock()) : ?>
+        <div class="buybar" data-buybar hidden>
+            <p class="buybar__text"><span class="buybar__name"><?php the_title(); ?></span> <span class="buybar__price" data-buybar-price><?php echo wp_kses_post($product->get_price_html()); ?></span></p>
+            <button class="buybar__button" type="button" data-buybar-button><?php esc_html_e('Add to basket', 'saggar'); ?></button>
+        </div>
+    <?php endif; ?>
     <?php
 endwhile;
 

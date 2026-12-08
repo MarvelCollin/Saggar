@@ -35,6 +35,23 @@
     img.alt = say(view === "top" ? "altTop" : view === "detail" ? "altDetail" : "alt", { name, glaze: colour });
   }
 
+  const nav = document.querySelector(".nav");
+  const toggle = nav ? nav.querySelector(".nav__toggle") : null;
+  if (toggle) {
+    const setOpen = (open) => {
+      nav.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
+    nav.querySelectorAll(".nav__main a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
   document.querySelectorAll("[data-gallery]").forEach((gallery) => {
     const main = gallery.querySelector("img.stage__photo");
     const picks = gallery.querySelectorAll(".views__pick");
@@ -293,8 +310,36 @@
     else window.addEventListener("load", idle, { once: true });
   }
 
+  const buybar = document.querySelector("[data-buybar]");
+  const buyForm = document.querySelector("form.cart");
+  const realButton = buyForm ? buyForm.querySelector(".single_add_to_cart_button") : null;
+  if (buybar && realButton && "IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        const show = !entries.some((entry) => entry.isIntersecting);
+        buybar.hidden = !show;
+        document.body.classList.toggle("has-buybar", show);
+      },
+      { threshold: 0 }
+    );
+    watcher.observe(realButton);
+    buybar.querySelector("[data-buybar-button]").addEventListener("click", () => {
+      const ready = !realButton.classList.contains("disabled") && !realButton.disabled;
+      if (ready) {
+        realButton.click();
+        return;
+      }
+      buyForm.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      const missing = Array.from(buyForm.querySelectorAll("select")).find((select) => !select.value && !select.classList.contains("is-tiled"));
+      const tile = buyForm.querySelector(".tile");
+      window.setTimeout(() => (missing || tile || realButton).focus({ preventScroll: true }), reduced ? 0 : 450);
+    });
+  }
+
   if (window.jQuery) {
     window.jQuery(".variations_form").on("found_variation", (event, variation) => {
+      const price = document.querySelector("[data-buybar-price]");
+      if (price && variation.price_html) price.innerHTML = variation.price_html;
       const glaze = variation.attributes && variation.attributes.attribute_pa_glaze;
       if (glaze && glaze !== state.glaze) {
         const group = event.target.querySelector("[data-tiles]");

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T05:04:42+00:00\n"
+"POT-Creation-Date: 2026-12-08T05:15:49+00:00\n"
 "Project-Id-Version: Saggar 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/saggar\n"
 "X-Domain: saggar\n"
@@ -268,16 +268,20 @@ msgid "Skip to content"
 msgstr ""
 
 #: header.php:12
+msgid "Menu"
+msgstr ""
+
+#: header.php:13
 msgid "Main"
 msgstr ""
 
-#: header.php:18
 #: header.php:19
+#: header.php:20
 #: inc/menus.php:26
 msgid "Shop"
 msgstr ""
 
-#: header.php:20
+#: header.php:21
 msgid "Basket"
 msgstr ""
 
@@ -673,6 +677,7 @@ msgid "Price, high to low"
 msgstr ""
 
 #: inc/woocommerce.php:91
+#: woocommerce/single-product.php:87
 msgid "Add to basket"
 msgstr ""
 

@@ -280,6 +280,10 @@ button.button {
   display: none;
 }
 
+.nav__toggle {
+  display: none;
+}
+
 .hero {
   position: relative;
   padding: 0 var(--m);
@@ -2210,17 +2214,259 @@ main.page {
   }
 
   .tiles {
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .tile {
     min-width: 0;
-    flex: 1;
+    align-items: center;
+    text-align: center;
   }
 
   .tile__chip {
-    width: 44px;
+    width: 100%;
+    max-width: 52px;
     height: 58px;
+  }
+
+  .tile__name {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .nav {
+    position: relative;
+    flex-wrap: nowrap;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .js .nav__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .nav__burger,
+  .nav__burger::before {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease);
+  }
+
+  .nav__burger {
+    position: relative;
+    box-shadow: 0 -7px 0 currentColor;
+  }
+
+  .nav__burger::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+  }
+
+  .nav.is-open .nav__burger {
+    box-shadow: none;
+    transform: rotate(45deg);
+  }
+
+  .nav.is-open .nav__burger::before {
+    top: 0;
+    transform: rotate(-90deg);
+  }
+
+  .js .nav__main {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    order: initial;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px var(--m) 24px;
+    background: var(--bg);
+    border-bottom: 1px solid rgb(195 212 203 / 0.2);
+    z-index: 20;
+  }
+
+  .js .nav.is-open .nav__main {
+    display: flex;
+  }
+
+  .js .nav__main a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 1.25rem;
+    border-bottom: 1px solid rgb(195 212 203 / 0.12);
+  }
+
+  .js .nav__main a::after {
+    display: none;
+  }
+
+  .nav__shop {
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
+
+  .nav__shop a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+  }
+
+  .hero__pot {
+    display: none;
+  }
+
+  .nav .nav__mark {
+    font-size: 26px;
+  }
+
+  .shelf__giant {
+    display: none;
+  }
+
+  .shelf__row {
+    margin-top: 8px;
+    gap: 8px;
+  }
+
+  .shelf__title {
+    font-size: 2rem;
+  }
+
+  .shelf__intro {
+    font-size: var(--step-small);
+    color: var(--muted);
+  }
+
+  .shelf .filters {
+    margin-top: 20px;
+    gap: 14px;
+  }
+
+  .filters__group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(var(--m) * -1);
+    padding: 0 var(--m) 4px;
+    scrollbar-width: none;
+  }
+
+  .filters__group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filters__group a {
+    flex: none;
+    min-height: 44px;
+  }
+
+  .shelf .filters__glaze {
+    width: 100%;
+  }
+
+  .shelf .filters__glaze .tiles {
+    width: 100%;
+  }
+
+  .shelf .tile__chip {
+    height: 40px;
+  }
+
+  .filters__sort select {
+    min-height: 44px;
+  }
+
+  .shelf .grid {
+    margin-top: 24px;
+  }
+}
+
+.buybar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .buybar:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px var(--m) calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid rgb(195 212 203 / 0.2);
+    animation: buybar 0.35s var(--ease) both;
+  }
+
+  .buybar__text {
+    display: grid;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .buybar__name {
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .buybar__price {
+    font-size: var(--step-small);
+    color: var(--muted);
+  }
+
+  .buybar__button {
+    flex: none;
+    min-height: 48px;
+    padding: 6px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font: inherit;
+    font-weight: 500;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .buybar__button:focus-visible {
+    outline: 2px solid var(--marker);
+    outline-offset: 2px;
+  }
+
+  body.has-buybar .foot {
+    padding-bottom: 96px;
+  }
+}
+
+@keyframes buybar {
+  from {
+    transform: translateY(100%);
   }
 }
 
