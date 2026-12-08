@@ -242,3 +242,25 @@ add_action('woocommerce_single_variation', function () {
     }
     printf('<div class="woocommerce-variation single_variation" role="alert" aria-relevant="additions">%s</div>', $html);
 }, 10);
+
+add_action('wp_enqueue_scripts', function () {
+    if (is_front_page() && function_exists('is_store_notice_showing') && !is_store_notice_showing()) {
+        wp_dequeue_script('woocommerce');
+    }
+}, 20);
+
+add_filter('script_loader_tag', function (string $tag, string $handle): string {
+    if (!is_front_page() || !in_array($handle, ['sourcebuster-js', 'wc-order-attribution'], true)) {
+        return $tag;
+    }
+    $script = new WP_HTML_Tag_Processor($tag);
+    while ($script->next_tag('script')) {
+        if ($script->get_attribute('id') !== $handle . '-js' || !$script->get_attribute('src')) {
+            continue;
+        }
+        $script->set_attribute('data-idle-src', $script->get_attribute('src'));
+        $script->set_attribute('type', 'text/plain');
+        $script->remove_attribute('src');
+    }
+    return $script->get_updated_html();
+}, 10, 2);

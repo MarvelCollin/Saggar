@@ -87,12 +87,32 @@
   function warmNext() {
     const order = data ? Object.keys(data.glazes) : [];
     const next = order[(order.indexOf(state.glaze) + 1) % order.length];
-    const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1200));
-    idle(() => warmGlaze(next));
+    whenStill(() => warmGlaze(next));
   }
 
-  if (document.readyState === "complete") warmNext();
-  else window.addEventListener("load", warmNext, { once: true });
+  afterLoad(warmNext);
+
+  const later = Array.from(document.querySelectorAll("script[data-idle-src]"));
+  const runLater = () =>
+    later.reduce(
+      (chain, held) =>
+        chain.then(
+          () =>
+            new Promise((resolve) => {
+              const script = document.createElement("script");
+              script.src = held.dataset.idleSrc;
+              script.onload = script.onerror = resolve;
+              held.replaceWith(script);
+            })
+        ),
+      Promise.resolve()
+    );
+  if (later.length) {
+    afterLoad(() => {
+      lastScroll = Math.max(lastScroll, performance.now());
+      whenStill(runLater, 1500);
+    });
+  }
 
   const nav = document.querySelector(".nav");
   const toggle = nav ? nav.querySelector(".nav__toggle") : null;
