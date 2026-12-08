@@ -30,28 +30,28 @@ while (have_posts()) :
                     <?php woocommerce_template_single_add_to_cart(); ?>
                 </div>
                 <div class="product__notes" data-rise>
-                    <h2>From Firing <?php echo (int) saggar_firing()['number']; ?></h2>
+                    <h2><?php echo esc_html(sprintf(__('From Firing %d', 'saggar'), saggar_firing()['number'])); ?></h2>
                     <?php echo wp_kses_post(wpautop($product->get_description())); ?>
                     <ul class="product__facts" role="list">
-                        <li><span>Clay</span><span>Etruria Marl, foot left raw</span></li>
-                        <li><span>Fired</span><span>Cone 10, 1,280°C, reduction</span></li>
-                        <li><span>Firing</span><span><?php echo (int) saggar_firing()['number']; ?>, opened <?php echo esc_html(saggar_firing()['opened']); ?></span></li>
-                        <li><span>Delivery</span><span>UK £6.50, free over £120</span></li>
+                        <li><span><?php esc_html_e('Clay', 'saggar'); ?></span><span><?php esc_html_e('Etruria Marl, foot left raw', 'saggar'); ?></span></li>
+                        <li><span><?php esc_html_e('Fired', 'saggar'); ?></span><span><?php esc_html_e('Cone 10, 1,280°C, reduction', 'saggar'); ?></span></li>
+                        <li><span><?php esc_html_e('Firing', 'saggar'); ?></span><span><?php echo esc_html(sprintf(__('%1$d, opened %2$s', 'saggar'), saggar_firing()['number'], saggar_firing()['opened'])); ?></span></li>
+                        <li><span><?php esc_html_e('Delivery', 'saggar'); ?></span><span><?php esc_html_e('UK £6.50, free over £120', 'saggar'); ?></span></li>
                     </ul>
                     <div class="product__pair">
                         <figure data-rise>
-                            <?php echo saggar_picture('gladstone-bottle-kiln', 'A brick bottle kiln at the Gladstone works in Longton', ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
-                            <figcaption>A bottle kiln at the Gladstone works, Longton, where the town fired its ware for two centuries.</figcaption>
+                            <?php echo saggar_picture('gladstone-bottle-kiln', __('A brick bottle kiln at the Gladstone works in Longton', 'saggar'), ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
+                            <figcaption><?php esc_html_e('A bottle kiln at the Gladstone works, Longton, where the town fired its ware for two centuries.', 'saggar'); ?></figcaption>
                         </figure>
                         <figure data-rise>
-                            <?php echo saggar_picture('saggars-stack', 'Fireclay saggars stacked at the Gladstone Pottery Museum', ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
-                            <figcaption>Saggars, the fireclay boxes the studio is named after.</figcaption>
+                            <?php echo saggar_picture('saggars-stack', __('Fireclay saggars stacked at the Gladstone Pottery Museum', 'saggar'), ['sizes' => '(min-width: 900px) 22vw, 50vw']); ?>
+                            <figcaption><?php esc_html_e('Saggars, the fireclay boxes the studio is named after.', 'saggar'); ?></figcaption>
                         </figure>
                     </div>
                 </div>
                 <?php if ($item) : ?>
                     <div class="product__others" data-rise>
-                        <p class="label">(Same shape, other glazes)</p>
+                        <p class="label"><?php esc_html_e('(Same shape, other glazes)', 'saggar'); ?></p>
                         <ul class="others" role="list">
                             <?php foreach (SAGGAR_GLAZES as $other => $info) :
                                 if ($other === $glaze || empty($item['images'][$other]['large'])) {
@@ -75,9 +75,9 @@ while (have_posts()) :
                     }
                     ?>
                     <?php echo $item ? saggar_views_html($item, $glaze) : ''; ?>
-                    <p class="stage__caption" data-live="caption"><?php echo esc_html($product->get_name() . ', ' . strtolower(SAGGAR_GLAZES[$glaze]['name']) . ', Firing ' . saggar_firing()['number']); ?></p>
+                    <p class="stage__caption" data-live="caption"><?php echo esc_html(strtr(__('{name}, {glaze}, Firing {number}', 'saggar'), ['{name}' => $product->get_name(), '{glaze}' => strtolower(SAGGAR_GLAZES[$glaze]['name']), '{number}' => saggar_firing()['number']])); ?></p>
                 </div>
-                <p class="stage__bar"><span>Each piece differs a little by where it sat in the kiln</span></p>
+                <p class="stage__bar"><span><?php esc_html_e('Each piece differs a little by where it sat in the kiln', 'saggar'); ?></span></p>
             </div>
         </div>
     </main>

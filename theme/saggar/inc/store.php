@@ -1,14 +1,5 @@
 <?php
 
-const SAGGAR_FIRING_DATA = [
-    'number'  => 31,
-    'pieces'  => 140,
-    'opened'  => '2026-12-05',
-    'next'    => 32,
-    'next_in' => '2027-01-01',
-    'next_on' => '2027-01-02',
-];
-
 function saggar_day(string $iso, bool $with_year = false): string
 {
     $zone = new DateTimeZone('Europe/London');
@@ -21,20 +12,17 @@ function saggar_day(string $iso, bool $with_year = false): string
 
 function saggar_firing(): array
 {
-    $data = SAGGAR_FIRING_DATA;
-    return array_merge($data, [
-        'opened_iso'  => $data['opened'],
-        'opened'      => saggar_day($data['opened'], true),
-        'next_in'     => saggar_day($data['next_in']),
-        'next_on'     => saggar_day($data['next_on']),
-    ]);
+    $s = saggar_settings();
+    return [
+        'number'     => (int) $s['firing_number'],
+        'pieces'     => (int) $s['firing_pieces'],
+        'opened_iso' => $s['firing_opened'],
+        'opened'     => saggar_day($s['firing_opened'], true),
+        'next'       => (int) $s['next_number'],
+        'next_in'    => saggar_day($s['next_in']),
+        'next_on'    => saggar_day($s['next_on']),
+    ];
 }
-
-const SAGGAR_STUDIO = [
-    'street'   => 'Unit 4, Uttoxeter Road',
-    'postcode' => 'ST3 1PH',
-    'email'    => 'studio@saggar.test',
-];
 
 function saggar_catalog(): array
 {
@@ -103,7 +91,7 @@ function saggar_product_entry(WC_Product_Variable $product): array
     $views = get_post_meta($product->get_id(), '_saggar_views', true);
     if (is_array($views)) {
         foreach ($views as $glaze => $ids) {
-            foreach (SAGGAR_VIEWS as $view => $label) {
+            foreach (SAGGAR_VIEWS as $view) {
                 if (empty($ids[$view])) {
                     continue;
                 }
@@ -128,21 +116,27 @@ function saggar_product_entry(WC_Product_Variable $product): array
     ];
 }
 
-const SAGGAR_VIEWS = [
-    'hero'   => 'Whole piece',
-    'top'    => 'From above',
-    'detail' => 'Glaze close up',
-];
+const SAGGAR_VIEWS = ['hero', 'top', 'detail'];
+
+function saggar_view_label(string $view): string
+{
+    return match ($view) {
+        'top'    => __('From above', 'saggar'),
+        'detail' => __('Glaze close up', 'saggar'),
+        default  => __('Whole piece', 'saggar'),
+    };
+}
 
 function saggar_view_alt(array $item, string $glaze, string $view): string
 {
     $name = strtolower($item['name']);
     $colour = strtolower(SAGGAR_GLAZES[$glaze]['name']);
-    return match ($view) {
-        'top'    => sprintf('The %s in %s, seen from above', $name, $colour),
-        'detail' => sprintf('Close up of the %s glaze on the %s', $colour, $name),
-        default  => sprintf('The %s in %s', $name, $colour),
+    $pattern = match ($view) {
+        'top'    => __('The {name} in {glaze}, seen from above', 'saggar'),
+        'detail' => __('Close up of the {glaze} glaze on the {name}', 'saggar'),
+        default  => __('The {name} in {glaze}', 'saggar'),
     };
+    return strtr($pattern, ['{name}' => $name, '{glaze}' => $colour]);
 }
 
 function saggar_views_html(array $item, string $glaze): string
@@ -151,7 +145,7 @@ function saggar_views_html(array $item, string $glaze): string
         return '';
     }
     $buttons = '';
-    foreach (SAGGAR_VIEWS as $view => $label) {
+    foreach (SAGGAR_VIEWS as $view) {
         $key = $view === 'hero' ? 'large' : $view;
         $thumb = $view === 'hero' ? 'thumb' : "{$view}_thumb";
         if (empty($item['images'][$glaze][$key])) {
@@ -164,10 +158,10 @@ function saggar_views_html(array $item, string $glaze): string
             esc_url($item['images'][$glaze][$thumb]),
             esc_attr($thumb),
             esc_attr($item['slug']),
-            esc_html($label)
+            esc_html(saggar_view_label($view))
         );
     }
-    return "<div class='views' role='group' aria-label='Photographs of this piece'>{$buttons}</div>";
+    return sprintf("<div class='views' role='group' aria-label='%s'>%s</div>", esc_attr__('Photographs of this piece', 'saggar'), $buttons);
 }
 
 function saggar_pieces_left(): int
@@ -197,7 +191,21 @@ function saggar_live_data(): array
             'style' => saggar_glaze_style($slug),
         ];
     }
-    return ['glazes' => $glazes, 'products' => saggar_catalog()];
+    return [
+        'glazes'   => $glazes,
+        'products' => saggar_catalog(),
+        'firing'   => saggar_firing()['number'],
+        'text'     => [
+            'caption'   => __('{name}, {glaze}, Firing {number}', 'saggar'),
+            'left'      => __('{count} left in {glaze}', 'saggar'),
+            'soldOut'   => __('sold out in {glaze}', 'saggar'),
+            'or'        => __(' or ', 'saggar'),
+            'alt'       => __('The {name} in {glaze}', 'saggar'),
+            'altTop'    => __('The {name} in {glaze}, seen from above', 'saggar'),
+            'altDetail' => __('Close up of the {glaze} glaze on the {name}', 'saggar'),
+            'drawing'   => __('Drawing of the {name} in {glaze}', 'saggar'),
+        ],
+    ];
 }
 
 function saggar_asset(string $path): string
@@ -280,5 +288,5 @@ function saggar_credits_html(bool $all = true): string
             esc_html($credit['license'])
         );
     }
-    return $items ? 'Pictures via Wikimedia Commons: ' . implode('; ', $items) . '.' : '';
+    return $items ? sprintf(__('Pictures via Wikimedia Commons: %s.', 'saggar'), implode('; ', $items)) : '';
 }

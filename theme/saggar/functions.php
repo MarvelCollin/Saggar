@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/inc/drawings.php';
+require_once __DIR__ . '/inc/settings.php';
+require_once __DIR__ . '/inc/menus.php';
 require_once __DIR__ . '/inc/store.php';
 require_once __DIR__ . '/inc/woocommerce.php';
 require_once __DIR__ . '/inc/seo.php';
@@ -8,6 +10,7 @@ require_once __DIR__ . '/inc/seo.php';
 const SAGGAR_VERSION = '1.0.0';
 
 add_action('after_setup_theme', function () {
+    load_theme_textdomain('saggar', get_theme_file_path('languages'));
     add_theme_support('title-tag');
     add_theme_support('html5', ['search-form', 'gallery', 'caption', 'style', 'script', 'navigation-widgets']);
     add_theme_support('woocommerce', [

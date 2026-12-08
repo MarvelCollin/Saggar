@@ -1,31 +1,30 @@
+<?php
+$studio_email = (string) saggar_setting('studio_email');
+$firing = saggar_firing();
+?>
 <footer class="foot">
     <div class="foot__top">
         <p class="foot__mark" aria-hidden="true">saggar</p>
-        <a class="pill pill--dark" href="mailto:studio@saggar.test">Write to us <span aria-hidden="true">↗</span></a>
-        <p class="foot__clock">Longton<br><span data-clock="Europe/London">Unit 4, Uttoxeter Road</span></p>
+        <a class="pill pill--dark" href="mailto:<?php echo esc_attr($studio_email); ?>"><?php esc_html_e('Write to us', 'saggar'); ?> <span aria-hidden="true">↗</span></a>
+        <p class="foot__clock"><?php esc_html_e('Longton', 'saggar'); ?><br><span data-clock="Europe/London"><?php echo esc_html(saggar_setting('studio_street')); ?></span></p>
     </div>
     <div class="foot__cols">
         <div class="foot__col">
-            <p class="foot__head">Studio</p>
-            <address>Unit 4, Uttoxeter Road<br>Longton, Stoke-on-Trent ST3 1PH<br><a href="mailto:studio@saggar.test">studio@saggar.test</a></address>
+            <p class="foot__head"><?php esc_html_e('Studio', 'saggar'); ?></p>
+            <address><?php echo esc_html(saggar_setting('studio_street')); ?><br><?php echo esc_html(saggar_setting('studio_town') . ' ' . saggar_setting('studio_postcode')); ?><br><a href="mailto:<?php echo esc_attr($studio_email); ?>"><?php echo esc_html($studio_email); ?></a></address>
         </div>
-        <nav class="foot__col foot__nav" aria-label="Footer">
-            <a href="<?php echo esc_url(home_url('/')); ?>">Home</a>
-            <a href="<?php echo esc_url(home_url('/#studio')); ?>">Studio</a>
-            <a href="<?php echo esc_url(home_url('/#kiln')); ?>">The kiln</a>
-            <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">Shop</a>
-            <a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">Your account</a>
+        <nav class="foot__col foot__nav" aria-label="<?php esc_attr_e('Footer', 'saggar'); ?>">
+            <?php echo saggar_menu('footer'); ?>
         </nav>
         <div class="foot__col">
-            <p class="foot__head">Next firing</p>
-            <p>Firing <?php echo (int) saggar_firing()['next']; ?> opens <?php echo esc_html(saggar_firing()['next_on']); ?>, 10am to 4pm.</p>
+            <p class="foot__head"><?php esc_html_e('Next firing', 'saggar'); ?></p>
+            <p><?php echo esc_html(sprintf(__('Firing %1$d opens %2$s, %3$s.', 'saggar'), $firing['next'], $firing['next_on'], saggar_setting('open_hours'))); ?></p>
         </div>
     </div>
     <div class="foot__legal">
-        <p>©<?php echo esc_html(gmdate('Y')); ?> Saggar, a demo store built as a portfolio project; no real orders are taken.</p>
-        <nav aria-label="Legal">
-            <a href="<?php echo esc_url(home_url('/shipping-returns/')); ?>">Shipping &amp; returns</a>
-            <a href="<?php echo esc_url(get_privacy_policy_url() ?: home_url('/privacy-policy/')); ?>">Privacy</a>
+        <p>©<?php echo esc_html(gmdate('Y')); ?> <?php esc_html_e('Saggar, a demo store built as a portfolio project; no real orders are taken.', 'saggar'); ?></p>
+        <nav aria-label="<?php esc_attr_e('Legal', 'saggar'); ?>">
+            <?php echo saggar_menu('legal'); ?>
         </nav>
     </div>
     <p class="foot__credits"><?php echo wp_kses_post(saggar_credits_html(is_front_page())); ?></p>

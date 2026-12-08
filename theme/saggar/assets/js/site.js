@@ -4,6 +4,7 @@
   const stage = document.querySelector("[data-stage]");
   const money = (n) => "£" + (Number.isInteger(n) ? n : n.toFixed(2));
   const lower = (s) => s.toLowerCase();
+  const say = (key, values) => ((data && data.text && data.text[key]) || key).replace(/\{(\w+)\}/g, (_, k) => (k in values ? values[k] : ""));
 
   const state = {
     glaze: stage ? stage.dataset.glaze || "celadon" : "celadon",
@@ -31,7 +32,7 @@
     if (img.alt === "") return;
     const colour = lower(data.glazes[state.glaze].name);
     const view = img.dataset.liveImg;
-    img.alt = view === "top" ? `The ${name} in ${colour}, seen from above` : view === "detail" ? `Close up of the ${colour} glaze on the ${name}` : `The ${name} in ${colour}`;
+    img.alt = say(view === "top" ? "altTop" : view === "detail" ? "altDetail" : "alt", { name, glaze: colour });
   }
 
   document.querySelectorAll("[data-gallery]").forEach((gallery) => {
@@ -69,7 +70,7 @@
   function writeCaption() {
     if (!caption || !data) return;
     const slug = state.shape || "dinner-plate";
-    caption.textContent = `${productName(slug)}, ${lower(data.glazes[state.glaze].name)}, Firing 31`;
+    caption.textContent = say("caption", { name: productName(slug), glaze: lower(data.glazes[state.glaze].name), number: data.firing });
   }
 
   function setTiles(group, glaze) {
@@ -97,8 +98,8 @@
       const url = new URL(product.url, location.href);
       url.searchParams.set("attribute_pa_glaze", state.glaze);
       if (link) link.href = url.toString();
-      if (note) note.textContent = `${Object.values(product.sizes).join(" or ")} · ${left > 0 ? `${left} left in ${lower(glaze.name)}` : `sold out in ${lower(glaze.name)}`}`;
-      if (svg) svg.setAttribute("aria-label", `Drawing of the ${lower(product.name)} in ${lower(glaze.name)}`);
+      if (note) note.textContent = `${Object.values(product.sizes).join(say("or", {}))} · ${say(left > 0 ? "left" : "soldOut", { count: left, glaze: lower(glaze.name) })}`;
+      if (svg) svg.setAttribute("aria-label", say("drawing", { name: lower(product.name), glaze: lower(glaze.name) }));
     });
   }
 

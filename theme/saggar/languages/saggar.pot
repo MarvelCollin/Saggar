@@ -1,0 +1,797 @@
+# Copyright (C) 2026 Marvel Collin
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-08T05:04:42+00:00\n"
+"Project-Id-Version: Saggar 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/saggar\n"
+"X-Domain: saggar\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Theme Name of the theme
+#: style.css:2
+msgid "Saggar"
+msgstr ""
+
+#. Theme URI of the theme
+#: style.css:3
+msgid "https://marvelcollin.com"
+msgstr ""
+
+#. Description of the theme
+#: style.css:5
+msgid "A WooCommerce theme for a one-kiln stoneware studio that sells by the numbered firing. Demo build."
+msgstr ""
+
+#. Author of the theme
+#: style.css:4
+msgid "Marvel Collin"
+msgstr ""
+
+#: footer.php:8
+msgid "Write to us"
+msgstr ""
+
+#: footer.php:9
+msgid "Longton"
+msgstr ""
+
+#: footer.php:13
+#: inc/menus.php:17
+#: inc/menus.php:24
+#: inc/settings.php:122
+#: inc/settings.php:170
+msgid "Studio"
+msgstr ""
+
+#: footer.php:16
+msgid "Footer"
+msgstr ""
+
+#: footer.php:20
+#: inc/settings.php:161
+msgid "Next firing"
+msgstr ""
+
+#: footer.php:21
+#, php-format
+msgid "Firing %1$d opens %2$s, %3$s."
+msgstr ""
+
+#: footer.php:25
+msgid "Saggar, a demo store built as a portfolio project; no real orders are taken."
+msgstr ""
+
+#: footer.php:26
+msgid "Legal"
+msgstr ""
+
+#: front-page.php:21
+msgid "Stoneware"
+msgstr ""
+
+#: front-page.php:22
+msgid "by the firing"
+msgstr ""
+
+#: front-page.php:24
+#, php-format
+msgid "Firing %d"
+msgstr ""
+
+#: front-page.php:28
+msgid "Bottle kilns at the Albion Works, Longton"
+msgstr ""
+
+#: front-page.php:33
+msgid "One kiln in Longton, fired thirteen times a year"
+msgstr ""
+
+#: front-page.php:34
+#, php-format
+msgid "Saggar is a stoneware studio in Longton, Stoke-on-Trent. Every pot is thrown in Etruria Marl, the red clay under the town, glazed by hand and fired to 1,280°C in one kiln. Firing %1$d opened on %2$s: %3$d pieces, and %4$d are still on the shelf."
+msgstr ""
+
+#: front-page.php:40
+msgid "A pitcher being thrown on the wheel."
+msgstr ""
+
+#: front-page.php:42
+#, php-format
+msgid "Sold by the firing they came out of, about %d at a time."
+msgstr ""
+
+#: front-page.php:51
+#, php-format
+msgid "A Longton bottle oven cut open to show the saggars stacked inside for Firing %d"
+msgstr ""
+
+#: front-page.php:56
+#, php-format
+msgid "(Bottle oven, Firing %d)"
+msgstr ""
+
+#: front-page.php:57
+msgid "Ware glazed"
+msgstr ""
+
+#: front-page.php:58
+msgid "Scroll or drag to turn"
+msgstr ""
+
+#: front-page.php:62
+msgid "(What we make)"
+msgstr ""
+
+#: front-page.php:63
+msgid "Plates, bowls, cups and serving pieces for everyday tables, in five glazes. When a glaze sells out it is gone until the next firing that carries it."
+msgstr ""
+
+#: front-page.php:64
+#, php-format
+msgid "Shop Firing %d"
+msgstr ""
+
+#: front-page.php:69
+msgid "Fireclay saggars stacked at the Gladstone Pottery Museum, Longton"
+msgstr ""
+
+#: front-page.php:73
+msgid "Named after the kiln boxes"
+msgstr ""
+
+#: front-page.php:75
+msgid "Tools and a tub of fireclay in the saggar maker’s shop at the Gladstone works"
+msgstr ""
+
+#: front-page.php:78
+msgid "(The studio)"
+msgstr ""
+
+#: front-page.php:85
+msgid "Read the kiln log"
+msgstr ""
+
+#: front-page.php:90
+msgid "Fourteen hours up, two days down"
+msgstr ""
+
+#: front-page.php:92
+#, php-format
+msgid "(Kiln log, Firing %d)"
+msgstr ""
+
+#: front-page.php:101
+#, php-format
+msgid "%d pieces on the shelf"
+msgstr ""
+
+#: front-page.php:107
+msgid "Celadon, tenmoku, shino, ash and iron"
+msgstr ""
+
+#: front-page.php:108
+msgid "Five glazes"
+msgstr ""
+
+#: front-page.php:109
+msgid "Every glaze is tried on a tile that hangs beside the kiln before it goes on a pot. Two of them are eight hundred years old."
+msgstr ""
+
+#: front-page.php:110
+msgid "Pick a glaze"
+msgstr ""
+
+#: front-page.php:117
+#, php-format
+msgid "%s test tile"
+msgstr ""
+
+#: front-page.php:121
+msgid "A carved celadon bowl from the Ming dynasty"
+msgstr ""
+
+#: front-page.php:122
+msgid "Celadon bowl, Ming dynasty. Tibet Museum, Lhasa."
+msgstr ""
+
+#: front-page.php:125
+msgid "A black hare’s fur tea bowl from the Song dynasty"
+msgstr ""
+
+#: front-page.php:126
+msgid "Hare’s fur tea bowl, Song dynasty. Musée de Mariemont."
+msgstr ""
+
+#: front-page.php:133
+#, php-format
+msgid "Firing %d, while it lasts"
+msgstr ""
+
+#: front-page.php:134
+msgid "Shop all"
+msgstr ""
+
+#: front-page.php:139
+msgid "Previous pieces"
+msgstr ""
+
+#: front-page.php:140
+msgid "Next pieces"
+msgstr ""
+
+#: front-page.php:151
+#: inc/store.php:202
+#: woocommerce/archive-product.php:70
+msgid " or "
+msgstr ""
+
+#: front-page.php:151
+#: inc/store.php:200
+msgid "{count} left in {glaze}"
+msgstr ""
+
+#: front-page.php:151
+#: inc/store.php:201
+msgid "sold out in {glaze}"
+msgstr ""
+
+#: front-page.php:159
+#: woocommerce/single-product.php:43
+msgid "A brick bottle kiln at the Gladstone works in Longton"
+msgstr ""
+
+#: front-page.php:163
+msgid "Visit on first Saturdays"
+msgstr ""
+
+#: front-page.php:165
+msgid "(Before you order)"
+msgstr ""
+
+#: front-page.php:174
+msgid "Write to the studio"
+msgstr ""
+
+#: front-page.php:175
+msgid "Shipping and returns"
+msgstr ""
+
+#: header.php:10
+msgid "Skip to content"
+msgstr ""
+
+#: header.php:12
+msgid "Main"
+msgstr ""
+
+#: header.php:18
+#: header.php:19
+#: inc/menus.php:26
+msgid "Shop"
+msgstr ""
+
+#: header.php:20
+msgid "Basket"
+msgstr ""
+
+#: inc/menus.php:5
+msgid "Main menu, top left"
+msgstr ""
+
+#: inc/menus.php:6
+msgid "Footer menu"
+msgstr ""
+
+#: inc/menus.php:7
+msgid "Legal links, footer bottom"
+msgstr ""
+
+#: inc/menus.php:16
+#: inc/menus.php:23
+msgid "Home"
+msgstr ""
+
+#: inc/menus.php:18
+#: inc/menus.php:25
+msgid "The kiln"
+msgstr ""
+
+#: inc/menus.php:19
+msgid "Glazes"
+msgstr ""
+
+#: inc/menus.php:20
+msgid "Visit"
+msgstr ""
+
+#: inc/menus.php:27
+msgid "Your account"
+msgstr ""
+
+#: inc/menus.php:30
+msgid "Shipping & returns"
+msgstr ""
+
+#: inc/menus.php:31
+msgid "Privacy"
+msgstr ""
+
+#: inc/seo.php:26
+#, php-format
+msgid "%s is a stoneware studio in Longton, Stoke-on-Trent. Plates, bowls, mugs and jugs thrown in Etruria Marl, glazed by hand and sold by the firing."
+msgstr ""
+
+#: inc/seo.php:57
+msgid "Every piece left from the current firing at Saggar: plates, bowls, mugs, a jug and a platter in five glazes, thrown and fired in Longton."
+msgstr ""
+
+#: inc/seo.php:72
+#, php-format
+msgid "%1$s at %2$s, a stoneware studio in Longton."
+msgstr ""
+
+#: inc/settings.php:12
+msgid "10am to 4pm"
+msgstr ""
+
+#: inc/settings.php:18
+msgid "Longton once had nearly fifty bottle ovens. Each was packed with saggars, the fireclay boxes that kept smoke and ash off the ware. The boxes are gone; I named the studio after them because they did the patient part of the work."
+msgstr ""
+
+#: inc/settings.php:19
+msgid "My clay is Etruria Marl, dug under the town. It fires a deep red wherever the glaze stops, which is why every foot on my pots is left bare. The pot you get will not match the photograph exactly. It will match its firing."
+msgstr ""
+
+#: inc/settings.php:21
+msgid "Ruth Ashby, potter"
+msgstr ""
+
+#: inc/settings.php:23
+#: inc/settings.php:24
+msgid "Friday"
+msgstr ""
+
+#: inc/settings.php:23
+msgid "Pack the kiln, 140 pieces"
+msgstr ""
+
+#: inc/settings.php:23
+msgid "6 hours"
+msgstr ""
+
+#: inc/settings.php:24
+msgid "Cones 9, 10 and 11 at the spyhole"
+msgstr ""
+
+#: inc/settings.php:24
+msgid "10 min"
+msgstr ""
+
+#: inc/settings.php:25
+#: inc/settings.php:26
+#: inc/settings.php:27
+#: inc/settings.php:28
+msgid "Saturday"
+msgstr ""
+
+#: inc/settings.php:25
+msgid "Light at 5am, candle to 600°C"
+msgstr ""
+
+#: inc/settings.php:25
+msgid "5 hours"
+msgstr ""
+
+#: inc/settings.php:26
+msgid "Body reduction at 1,000°C"
+msgstr ""
+
+#: inc/settings.php:26
+msgid "2 hours"
+msgstr ""
+
+#: inc/settings.php:27
+msgid "Climb to 1,280°C"
+msgstr ""
+
+#: inc/settings.php:27
+msgid "7 hours"
+msgstr ""
+
+#: inc/settings.php:28
+msgid "Cone 10 bends, damper shut"
+msgstr ""
+
+#: inc/settings.php:28
+msgid "7pm"
+msgstr ""
+
+#: inc/settings.php:29
+#: inc/settings.php:30
+msgid "Sunday to Monday"
+msgstr ""
+
+#: inc/settings.php:29
+msgid "Cool with the door sealed"
+msgstr ""
+
+#: inc/settings.php:29
+msgid "48 hours"
+msgstr ""
+
+#: inc/settings.php:30
+msgid "Unpack and sort the seconds"
+msgstr ""
+
+#: inc/settings.php:30
+msgid "4 hours"
+msgstr ""
+
+#: inc/settings.php:32
+msgid "5 days"
+msgstr ""
+
+#: inc/settings.php:34
+msgid "Can it go in the dishwasher?"
+msgstr ""
+
+#: inc/settings.php:34
+msgid "Plates, bowls and mugs, yes. The platter is safer washed by hand because of its size. Everything is microwave safe."
+msgstr ""
+
+#: inc/settings.php:35
+msgid "How much is delivery?"
+msgstr ""
+
+#: inc/settings.php:35
+msgid "£6.50 in the UK and free over £120. £18 to Europe and £32 to the rest of the world, all tracked."
+msgstr ""
+
+#: inc/settings.php:36
+msgid "What if it arrives broken?"
+msgstr ""
+
+#: inc/settings.php:36
+msgid "Send a photograph of the piece and the box within 7 days and I replace it from the same firing if one is left, or refund it in full."
+msgstr ""
+
+#: inc/settings.php:37
+msgid "When is the next firing?"
+msgstr ""
+
+#: inc/settings.php:37
+msgid "Firing {next} goes in on {next_in} and the door opens on {next_on}, {hours}, at {street}, Longton."
+msgstr ""
+
+#: inc/settings.php:38
+msgid "Do you make sets for restaurants?"
+msgstr ""
+
+#: inc/settings.php:38
+msgid "Yes, from twenty pieces of one shape. Write with the shape, the glaze and how many you need."
+msgstr ""
+
+#: inc/settings.php:122
+#: inc/settings.php:149
+msgid "Studio settings"
+msgstr ""
+
+#: inc/settings.php:150
+msgid "Everything here shows on the home page, the shop and the footer. Dates use the calendar; the weekday is worked out for you."
+msgstr ""
+
+#: inc/settings.php:153
+msgid "This firing"
+msgstr ""
+
+#: inc/settings.php:156
+#: inc/settings.php:164
+msgid "Firing number"
+msgstr ""
+
+#: inc/settings.php:157
+msgid "Pieces in the firing"
+msgstr ""
+
+#: inc/settings.php:158
+msgid "Door opened on"
+msgstr ""
+
+#: inc/settings.php:165
+msgid "Goes in on"
+msgstr ""
+
+#: inc/settings.php:166
+msgid "Door opens on"
+msgstr ""
+
+#: inc/settings.php:167
+msgid "Opening hours"
+msgstr ""
+
+#: inc/settings.php:173
+msgid "Street"
+msgstr ""
+
+#: inc/settings.php:174
+msgid "Town"
+msgstr ""
+
+#: inc/settings.php:175
+msgid "Postcode"
+msgstr ""
+
+#: inc/settings.php:176
+msgid "Email"
+msgstr ""
+
+#: inc/settings.php:177
+msgid "Letter from the potter"
+msgstr ""
+
+#: inc/settings.php:177
+msgid "Leave a blank line between paragraphs."
+msgstr ""
+
+#: inc/settings.php:178
+msgid "Signed"
+msgstr ""
+
+#: inc/settings.php:181
+msgid "Kiln log"
+msgstr ""
+
+#: inc/settings.php:182
+msgid "Rows with the same day are grouped. Clear the step to remove a row."
+msgstr ""
+
+#: inc/settings.php:184
+#: inc/settings.php:188
+msgid "Day"
+msgstr ""
+
+#: inc/settings.php:184
+#: inc/settings.php:189
+msgid "Step"
+msgstr ""
+
+#: inc/settings.php:184
+#: inc/settings.php:190
+msgid "Time"
+msgstr ""
+
+#: inc/settings.php:196
+msgid "Total time"
+msgstr ""
+
+#: inc/settings.php:198
+msgid "Questions"
+msgstr ""
+
+#: inc/settings.php:199
+msgid "Answers can use {next}, {next_in}, {next_on}, {hours} and {street}. Clear the question to remove it."
+msgstr ""
+
+#: inc/settings.php:201
+#: inc/settings.php:205
+msgid "Question"
+msgstr ""
+
+#: inc/settings.php:201
+#: inc/settings.php:206
+msgid "Answer"
+msgstr ""
+
+#: inc/store.php:124
+msgid "From above"
+msgstr ""
+
+#: inc/store.php:125
+msgid "Glaze close up"
+msgstr ""
+
+#: inc/store.php:126
+msgid "Whole piece"
+msgstr ""
+
+#: inc/store.php:135
+#: inc/store.php:204
+msgid "The {name} in {glaze}, seen from above"
+msgstr ""
+
+#: inc/store.php:136
+#: inc/store.php:205
+msgid "Close up of the {glaze} glaze on the {name}"
+msgstr ""
+
+#: inc/store.php:137
+#: inc/store.php:203
+msgid "The {name} in {glaze}"
+msgstr ""
+
+#: inc/store.php:164
+msgid "Photographs of this piece"
+msgstr ""
+
+#: inc/store.php:199
+#: woocommerce/single-product.php:78
+msgid "{name}, {glaze}, Firing {number}"
+msgstr ""
+
+#: inc/store.php:206
+msgid "Drawing of the {name} in {glaze}"
+msgstr ""
+
+#: inc/store.php:291
+#, php-format
+msgid "Pictures via Wikimedia Commons: %s."
+msgstr ""
+
+#: inc/woocommerce.php:5
+#: inc/woocommerce.php:46
+msgid "Glaze"
+msgstr ""
+
+#: inc/woocommerce.php:54
+msgid "Choose a glaze"
+msgstr ""
+
+#: inc/woocommerce.php:54
+msgid "Choose a size"
+msgstr ""
+
+#: inc/woocommerce.php:62
+msgid "Sold out in this firing"
+msgstr ""
+
+#: inc/woocommerce.php:68
+#, php-format
+msgid "%1$d left from Firing %2$d"
+msgstr ""
+
+#: inc/woocommerce.php:71
+msgid "Breadcrumb"
+msgstr ""
+
+#: inc/woocommerce.php:77
+msgid "In kiln order"
+msgstr ""
+
+#: inc/woocommerce.php:78
+msgid "Price, low to high"
+msgstr ""
+
+#: inc/woocommerce.php:79
+msgid "Price, high to low"
+msgstr ""
+
+#: inc/woocommerce.php:91
+msgid "Add to basket"
+msgstr ""
+
+#: index.php:6
+msgid "Nothing in the kiln here"
+msgstr ""
+
+#: index.php:14
+msgid "That page does not exist."
+msgstr ""
+
+#: index.php:14
+#, php-format
+msgid "See what is left from Firing %d"
+msgstr ""
+
+#: woocommerce/archive-product.php:13
+#, php-format
+msgid "%1$s from Firing %2$d"
+msgstr ""
+
+#: woocommerce/archive-product.php:13
+#, php-format
+msgid "Firing %d, the whole shelf"
+msgstr ""
+
+#: woocommerce/archive-product.php:20
+#, php-format
+msgid "Opened %1$s. %2$d of %3$d pieces are left; each shape comes in five glazes until that glaze sells out."
+msgstr ""
+
+#: woocommerce/archive-product.php:25
+msgid "Shape"
+msgstr ""
+
+#: woocommerce/archive-product.php:26
+msgid "All shapes"
+msgstr ""
+
+#: woocommerce/archive-product.php:34
+msgid "Show every glaze"
+msgstr ""
+
+#: woocommerce/archive-product.php:38
+#: woocommerce/archive-product.php:48
+msgid "Sort"
+msgstr ""
+
+#: woocommerce/archive-product.php:70
+#, php-format
+msgid "%d left"
+msgstr ""
+
+#: woocommerce/archive-product.php:70
+msgid "sold out"
+msgstr ""
+
+#: woocommerce/archive-product.php:76
+msgid "Nothing left in that glaze from this firing."
+msgstr ""
+
+#: woocommerce/archive-product.php:76
+msgid "See every glaze"
+msgstr ""
+
+#: woocommerce/single-product.php:33
+#, php-format
+msgid "From Firing %d"
+msgstr ""
+
+#: woocommerce/single-product.php:36
+msgid "Clay"
+msgstr ""
+
+#: woocommerce/single-product.php:36
+msgid "Etruria Marl, foot left raw"
+msgstr ""
+
+#: woocommerce/single-product.php:37
+msgid "Fired"
+msgstr ""
+
+#: woocommerce/single-product.php:37
+msgid "Cone 10, 1,280°C, reduction"
+msgstr ""
+
+#: woocommerce/single-product.php:38
+msgid "Firing"
+msgstr ""
+
+#: woocommerce/single-product.php:38
+#, php-format
+msgid "%1$d, opened %2$s"
+msgstr ""
+
+#: woocommerce/single-product.php:39
+msgid "Delivery"
+msgstr ""
+
+#: woocommerce/single-product.php:39
+msgid "UK £6.50, free over £120"
+msgstr ""
+
+#: woocommerce/single-product.php:44
+msgid "A bottle kiln at the Gladstone works, Longton, where the town fired its ware for two centuries."
+msgstr ""
+
+#: woocommerce/single-product.php:47
+msgid "Fireclay saggars stacked at the Gladstone Pottery Museum"
+msgstr ""
+
+#: woocommerce/single-product.php:48
+msgid "Saggars, the fireclay boxes the studio is named after."
+msgstr ""
+
+#: woocommerce/single-product.php:54
+msgid "(Same shape, other glazes)"
+msgstr ""
+
+#: woocommerce/single-product.php:80
+msgid "Each piece differs a little by where it sat in the kiln"
+msgstr ""

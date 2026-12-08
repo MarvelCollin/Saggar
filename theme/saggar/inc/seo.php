@@ -154,12 +154,12 @@ add_action('wp_footer', function () {
         'description' => get_bloginfo('description'),
         'url'         => home_url('/'),
         'image'       => saggar_media('albion-works-kilns', 1400),
-        'email'       => SAGGAR_STUDIO['email'],
+        'email'       => saggar_setting('studio_email'),
         'address'     => [
             '@type'           => 'PostalAddress',
-            'streetAddress'   => SAGGAR_STUDIO['street'],
-            'addressLocality' => 'Longton, Stoke-on-Trent',
-            'postalCode'      => SAGGAR_STUDIO['postcode'],
+            'streetAddress'   => saggar_setting('studio_street'),
+            'addressLocality' => saggar_setting('studio_town'),
+            'postalCode'      => saggar_setting('studio_postcode'),
             'addressCountry'  => 'GB',
         ],
     ];

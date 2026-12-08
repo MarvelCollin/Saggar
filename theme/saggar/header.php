@@ -7,20 +7,16 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main"><?php esc_html_e('Skip to content', 'saggar'); ?></a>
 <header class="nav">
-    <nav class="nav__main" aria-label="Main">
-        <a href="<?php echo esc_url(home_url('/')); ?>"<?php echo is_front_page() ? ' aria-current="page"' : ''; ?>>Home</a>
-        <a href="<?php echo esc_url(home_url('/#studio')); ?>">Studio</a>
-        <a href="<?php echo esc_url(home_url('/#kiln')); ?>">The kiln</a>
-        <a href="<?php echo esc_url(home_url('/#glazes')); ?>">Glazes</a>
-        <a href="<?php echo esc_url(home_url('/#visit')); ?>">Visit</a>
+    <nav class="nav__main" aria-label="<?php esc_attr_e('Main', 'saggar'); ?>">
+        <?php echo saggar_menu('primary'); ?>
     </nav>
     <?php if (!is_front_page()) : ?>
         <a class="nav__mark" href="<?php echo esc_url(home_url('/')); ?>">saggar</a>
     <?php endif; ?>
-    <nav class="nav__shop" aria-label="Shop">
-        <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"<?php echo is_shop() || is_product_taxonomy() || is_product() ? ' aria-current="page"' : ''; ?>>Shop</a>
-        <a href="<?php echo esc_url(wc_get_cart_url()); ?>">Basket <span class="bar__count">(<?php echo esc_html((string) saggar_basket_count()); ?>)</span></a>
+    <nav class="nav__shop" aria-label="<?php esc_attr_e('Shop', 'saggar'); ?>">
+        <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"<?php echo is_shop() || is_product_taxonomy() || is_product() ? ' aria-current="page"' : ''; ?>><?php esc_html_e('Shop', 'saggar'); ?></a>
+        <a href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php esc_html_e('Basket', 'saggar'); ?> <span class="bar__count">(<?php echo esc_html((string) saggar_basket_count()); ?>)</span></a>
     </nav>
 </header>
