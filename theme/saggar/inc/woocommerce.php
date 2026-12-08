@@ -206,3 +206,38 @@ add_action('woocommerce_email_before_order_table', function ($order, $sent_to_ad
     $note = saggar_order_post_note($order);
     echo $plain_text ? esc_html($note) . "\n\n" : '<p style="margin:0 0 16px">' . esc_html($note) . '</p>';
 }, 5, 4);
+
+function saggar_selected_variation(WC_Product_Variable $product): ?WC_Product_Variation
+{
+    $attributes = [];
+    foreach (array_keys($product->get_variation_attributes()) as $name) {
+        $key = 'attribute_' . sanitize_title($name);
+        $value = isset($_REQUEST[$key]) ? wc_clean(wp_unslash($_REQUEST[$key])) : $product->get_variation_default_attribute($name);
+        if ($value === '') {
+            return null;
+        }
+        $attributes[$key] = $value;
+    }
+    $id = WC_Data_Store::load('product')->find_matching_product_variation($product, $attributes);
+    $variation = $id ? wc_get_product($id) : null;
+    return $variation instanceof WC_Product_Variation ? $variation : null;
+}
+
+remove_action('woocommerce_single_variation', 'woocommerce_single_variation', 10);
+add_action('woocommerce_single_variation', function () {
+    global $product;
+    $html = '';
+    $variation = $product instanceof WC_Product_Variable ? saggar_selected_variation($product) : null;
+    if ($variation) {
+        $data = $product->get_available_variation($variation);
+        if (is_array($data) && $data['variation_is_visible']) {
+            $html = sprintf(
+                '<div class="woocommerce-variation-description">%s</div><div class="woocommerce-variation-price">%s</div><div class="woocommerce-variation-availability">%s</div>',
+                wp_kses_post($data['variation_description']),
+                wp_kses_post($data['price_html']),
+                wp_kses_post($data['availability_html'])
+            );
+        }
+    }
+    printf('<div class="woocommerce-variation single_variation" role="alert" aria-relevant="additions">%s</div>', $html);
+}, 10);
