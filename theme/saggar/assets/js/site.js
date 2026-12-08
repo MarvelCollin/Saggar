@@ -310,6 +310,34 @@
     else window.addEventListener("load", idle, { once: true });
   }
 
+  const count = document.querySelector(".bar__count");
+  if (count) {
+    const show = (n) => {
+      count.textContent = `(${n})`;
+    };
+    const refresh = () => {
+      if (!count.dataset.countUrl) return;
+      fetch(count.dataset.countUrl, { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((cart) => cart && show(cart.items_count))
+        .catch(() => {});
+    };
+    ["wc-blocks_added_to_cart", "wc-blocks_removed_from_cart"].forEach((name) => document.body.addEventListener(name, refresh));
+    const watchStore = () => {
+      const key = window.wc && window.wc.wcBlocksData && window.wc.wcBlocksData.CART_STORE_KEY;
+      if (!key || !window.wp || !window.wp.data) return;
+      let last = null;
+      window.wp.data.subscribe(() => {
+        const cart = window.wp.data.select(key).getCartData();
+        if (!cart || cart.itemsCount === last || window.wp.data.select(key).hasFinishedResolution("getCartData") === false) return;
+        last = cart.itemsCount;
+        show(last);
+      });
+    };
+    if (document.readyState === "complete") watchStore();
+    else window.addEventListener("load", watchStore, { once: true });
+  }
+
   const buybar = document.querySelector("[data-buybar]");
   const buyForm = document.querySelector("form.cart");
   const realButton = buyForm ? buyForm.querySelector(".single_add_to_cart_button") : null;

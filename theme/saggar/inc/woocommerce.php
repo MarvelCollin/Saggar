@@ -33,7 +33,7 @@ add_action('wp_enqueue_scripts', function () {
 }, 99);
 
 add_filter('woocommerce_add_to_cart_fragments', function (array $fragments) {
-    $fragments['span.bar__count'] = '<span class="bar__count">' . esc_html((string) saggar_basket_count()) . '</span>';
+    $fragments['span.bar__count'] = sprintf('<span class="bar__count" data-count-url="%s">(%d)</span>', esc_url(rest_url('wc/store/v1/cart')), saggar_basket_count());
     return $fragments;
 });
 
@@ -102,3 +102,53 @@ add_filter('gettext', function (string $translation, string $text, string $domai
     ];
     return $british[$text] ?? $translation;
 }, 10, 3);
+
+function saggar_blocks_wording(): array
+{
+    return [
+        'Cart'                    => __('Basket', 'saggar'),
+        'Your cart'               => __('Your basket', 'saggar'),
+        'Your Cart'               => __('Your basket', 'saggar'),
+        'Cart totals'             => __('Basket total', 'saggar'),
+        'Proceed to Checkout'     => __('Go to checkout', 'saggar'),
+        'Return to Cart'          => __('Back to basket', 'saggar'),
+        'Place Order'             => __('Place order', 'saggar'),
+        'Your cart is empty'      => __('Your basket is empty', 'saggar'),
+        'Products in cart'        => __('Pieces in your basket', 'saggar'),
+        'Remove %s from cart'     => __('Remove %s from basket', 'saggar'),
+        'Quantity of %s in your cart.' => __('Quantity of %s in your basket.', 'saggar'),
+        '%s has been removed from your cart.' => __('%s has been removed from your basket.', 'saggar'),
+        'Estimated total'         => __('Total', 'saggar'),
+        'Add coupons'             => __('Add a gift code', 'saggar'),
+        'Order summary'           => __('Your order', 'saggar'),
+    ];
+}
+
+add_action('wp_enqueue_scripts', function () {
+    if (!function_exists('is_cart') || !(is_cart() || is_checkout())) {
+        return;
+    }
+    $data = ['' => ['domain' => 'woocommerce']];
+    foreach (saggar_blocks_wording() as $source => $target) {
+        $data[$source] = [$target];
+    }
+    wp_add_inline_script('wp-i18n', sprintf('wp.i18n.setLocaleData(%s, "woocommerce");', wp_json_encode($data)), 'after');
+}, 5);
+
+add_action('template_redirect', function () {
+    if (!function_exists('WC') || !WC()->session || !(is_cart() || is_checkout())) {
+        return;
+    }
+    $notices = WC()->session->get('wc_notices', []);
+    if (!empty($notices['success'])) {
+        unset($notices['success']);
+        WC()->session->set('wc_notices', $notices);
+    }
+});
+
+add_filter('gettext', function (string $translation, string $text, string $domain) {
+    if ($domain !== 'woocommerce') {
+        return $translation;
+    }
+    return saggar_blocks_wording()[$text] ?? $translation;
+}, 20, 3);

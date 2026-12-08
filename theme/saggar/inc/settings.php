@@ -13,7 +13,7 @@ function saggar_setting_defaults(): array
         'studio_street'   => 'Unit 4, Uttoxeter Road',
         'studio_town'     => 'Longton, Stoke-on-Trent',
         'studio_postcode' => 'ST3 1PH',
-        'studio_email'    => 'studio@saggar.test',
+        'studio_email'    => 'studio@saggar-longton.co.uk',
         'letter'          => implode("\n\n", [
             __('Longton once had nearly fifty bottle ovens. Each was packed with saggars, the fireclay boxes that kept smoke and ash off the ware. The boxes are gone; I named the studio after them because they did the patient part of the work.', 'saggar'),
             __('My clay is Etruria Marl, dug under the town. It fires a deep red wherever the glaze stops, which is why every foot on my pots is left bare. The pot you get will not match the photograph exactly. It will match its firing.', 'saggar'),

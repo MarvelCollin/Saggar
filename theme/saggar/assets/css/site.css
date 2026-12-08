@@ -1912,6 +1912,21 @@ main.page {
   letter-spacing: 0 !important;
 }
 
+.page--store .wc-block-cart__totals-title,
+.page--store .wc-block-components-checkout-step__title,
+.page--store .wc-block-components-title,
+.page--store .wc-block-components-checkout-order-summary__title-text,
+.page--store .woocommerce-MyAccount-content h2,
+.page--store .woocommerce-MyAccount-content h3,
+.page--store .woocommerce-form-login h2,
+.page--store .u-column1 h2,
+.page--store .u-column2 h2,
+.page--store .woocommerce-order h2,
+.page--store .woocommerce > h2 {
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+}
+
 .page--store .wc-block-components-totals-footer-item .wc-block-components-totals-item__label,
 .page--store .wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
   font-size: var(--step-lead) !important;

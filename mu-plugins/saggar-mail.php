@@ -8,5 +8,5 @@ add_action('phpmailer_init', function ($mailer) {
     $mailer->SMTPAutoTLS = false;
 });
 
-add_filter('wp_mail_from', fn() => 'studio@saggar.test');
+add_filter('wp_mail_from', fn() => 'studio@saggar-longton.co.uk');
 add_filter('wp_mail_from_name', fn() => 'Saggar');

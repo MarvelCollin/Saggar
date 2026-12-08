@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T05:15:49+00:00\n"
+"POT-Creation-Date: 2026-12-08T05:26:17+00:00\n"
 "Project-Id-Version: Saggar 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/saggar\n"
 "X-Domain: saggar\n"
@@ -282,6 +282,7 @@ msgid "Shop"
 msgstr ""
 
 #: header.php:21
+#: inc/woocommerce.php:109
 msgid "Basket"
 msgstr ""
 
@@ -679,6 +680,62 @@ msgstr ""
 #: inc/woocommerce.php:91
 #: woocommerce/single-product.php:87
 msgid "Add to basket"
+msgstr ""
+
+#: inc/woocommerce.php:110
+#: inc/woocommerce.php:111
+msgid "Your basket"
+msgstr ""
+
+#: inc/woocommerce.php:112
+msgid "Basket total"
+msgstr ""
+
+#: inc/woocommerce.php:113
+msgid "Go to checkout"
+msgstr ""
+
+#: inc/woocommerce.php:114
+msgid "Back to basket"
+msgstr ""
+
+#: inc/woocommerce.php:115
+msgid "Place order"
+msgstr ""
+
+#: inc/woocommerce.php:116
+msgid "Your basket is empty"
+msgstr ""
+
+#: inc/woocommerce.php:117
+msgid "Pieces in your basket"
+msgstr ""
+
+#: inc/woocommerce.php:118
+#, php-format
+msgid "Remove %s from basket"
+msgstr ""
+
+#: inc/woocommerce.php:119
+#, php-format
+msgid "Quantity of %s in your basket."
+msgstr ""
+
+#: inc/woocommerce.php:120
+#, php-format
+msgid "%s has been removed from your basket."
+msgstr ""
+
+#: inc/woocommerce.php:121
+msgid "Total"
+msgstr ""
+
+#: inc/woocommerce.php:122
+msgid "Add a gift code"
+msgstr ""
+
+#: inc/woocommerce.php:123
+msgid "Your order"
 msgstr ""
 
 #: index.php:6

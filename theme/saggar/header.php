@@ -18,6 +18,6 @@
     <?php endif; ?>
     <nav class="nav__shop" aria-label="<?php esc_attr_e('Shop', 'saggar'); ?>">
         <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"<?php echo is_shop() || is_product_taxonomy() || is_product() ? ' aria-current="page"' : ''; ?>><?php esc_html_e('Shop', 'saggar'); ?></a>
-        <a href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php esc_html_e('Basket', 'saggar'); ?> <span class="bar__count">(<?php echo esc_html((string) saggar_basket_count()); ?>)</span></a>
+        <a href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php esc_html_e('Basket', 'saggar'); ?> <span class="bar__count" data-count-url="<?php echo esc_url(rest_url('wc/store/v1/cart')); ?>">(<?php echo esc_html((string) saggar_basket_count()); ?>)</span></a>
     </nav>
 </header>
