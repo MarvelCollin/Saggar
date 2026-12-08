@@ -60,7 +60,7 @@ export async function mountKiln(figure, options) {
     glaze,
     lite,
     capture,
-    ratio: Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.5),
+    ratio: Math.min(window.devicePixelRatio || 1, 1.5),
     width: capture ? stage.clientWidth : 1,
     height: capture ? stage.clientHeight : 1,
   };
