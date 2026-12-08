@@ -32,6 +32,7 @@ add_action('wp_enqueue_scripts', function () {
     }
 
     if (is_cart()) {
+        wp_add_inline_script('saggar', 'window.SAGGAR_LOADING=' . wp_json_encode(__('Opening your basket', 'saggar')) . ';', 'before');
         wp_add_inline_script('saggar', 'window.SAGGAR_CLAMP=' . wp_json_encode(__('Only {count} {name} left in this firing, so your basket holds {count}.', 'saggar')) . ';', 'before');
     }
 

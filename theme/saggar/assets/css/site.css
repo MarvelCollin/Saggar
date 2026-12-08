@@ -14,6 +14,24 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 107.35%;
+  ascent-override: 90.24%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Gloock Fallback";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif");
+  size-adjust: 115.94%;
+  ascent-override: 84.09%;
+  descent-override: 19.41%;
+  line-gap-override: 0%;
+}
+
 :root {
   --bg: #2e0f06;
   --surface: #3b170c;
@@ -26,8 +44,8 @@
   --marker: #e38a4f;
   --error: #ff8a7a;
 
-  --serif: "Gloock", "Times New Roman", serif;
-  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Gloock", "Gloock Fallback", "Times New Roman", serif;
+  --sans: "Inter", "Inter Fallback", "Helvetica Neue", Arial, sans-serif;
 
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-body: clamp(1rem, 0.95rem + 0.25vw, 1.1875rem);
@@ -1205,6 +1223,7 @@ figcaption {
   justify-self: end;
   text-transform: uppercase;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .foot__cols {
@@ -3016,4 +3035,63 @@ main.page {
   font-weight: 500;
   text-transform: uppercase;
   cursor: pointer;
+}
+
+.wp-block-woocommerce-cart > *,
+.wc-block-checkout__sidebar {
+  transition: opacity 0.3s var(--ease), visibility 0s;
+}
+
+.wp-block-woocommerce-cart.is-settling > *,
+.is-settling .wc-block-checkout__sidebar {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.wp-block-woocommerce-cart.is-settling {
+  position: relative;
+}
+
+.wp-block-woocommerce-cart.is-settling[data-loading]::before {
+  content: attr(data-loading);
+  position: absolute;
+  top: 8px;
+  left: 0;
+  color: var(--muted);
+  font-size: var(--step-small);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  animation: settle-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes settle-pulse {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-block-woocommerce-cart.is-settling[data-loading]::before {
+    animation: none;
+  }
+}
+
+.page--store {
+  min-height: 100svh;
+}
+
+.wc-block-grid__product-image {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.wc-block-grid__product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

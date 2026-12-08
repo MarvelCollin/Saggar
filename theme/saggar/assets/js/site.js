@@ -537,6 +537,38 @@
     checkCountry();
   }
 
+  document.querySelectorAll(".wp-block-woocommerce-cart, .wp-block-woocommerce-checkout").forEach((block) => {
+    block.classList.add("is-settling");
+    if (window.SAGGAR_LOADING) block.dataset.loading = window.SAGGAR_LOADING;
+    let done = false;
+    const watcher = new MutationObserver(() => check());
+    let quiet = 0;
+    const settle = () => {
+      if (done) return;
+      done = true;
+      watcher.disconnect();
+      if (sizes) sizes.disconnect();
+      window.clearTimeout(quiet);
+      requestAnimationFrame(() => requestAnimationFrame(() => block.classList.remove("is-settling")));
+    };
+    const sizes = "ResizeObserver" in window ? new ResizeObserver(() => check()) : null;
+    let sized = null;
+    function check() {
+      window.clearTimeout(quiet);
+      if (done || block.querySelector('[class*="wc-block-components-skeleton"]')) return;
+      const side = block.querySelector(".wc-block-cart__sidebar, .wc-block-checkout__sidebar");
+      if (!side && !block.querySelector(".wp-block-woocommerce-empty-cart-block")) return;
+      if (side && sizes && sized !== side) {
+        sized = side;
+        sizes.observe(side);
+      }
+      quiet = window.setTimeout(settle, 300);
+    }
+    watcher.observe(block, { childList: true, subtree: true });
+    check();
+    window.setTimeout(settle, 5000);
+  });
+
   const checkoutBlock = document.querySelector(".wp-block-woocommerce-checkout");
   if (checkoutBlock && window.wp && window.wp.data) {
     const validation = () => window.wp.data.select("wc/store/validation");
