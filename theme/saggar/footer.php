@@ -18,7 +18,7 @@
         </nav>
         <div class="foot__col">
             <p class="foot__head">Next firing</p>
-            <p>Firing <?php echo (int) SAGGAR_FIRING['next']; ?> opens <?php echo esc_html(SAGGAR_FIRING['next_on']); ?>, 10am to 4pm.</p>
+            <p>Firing <?php echo (int) saggar_firing()['next']; ?> opens <?php echo esc_html(saggar_firing()['next_on']); ?>, 10am to 4pm.</p>
         </div>
     </div>
     <div class="foot__legal">

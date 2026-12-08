@@ -3,7 +3,7 @@ get_header();
 
 $catalog = saggar_catalog();
 $glaze = 'celadon';
-$firing = SAGGAR_FIRING;
+$firing = saggar_firing();
 $left = saggar_pieces_left();
 $shop_url = wc_get_page_permalink('shop');
 $tiles_for = [
@@ -174,7 +174,7 @@ $tiles_for = [
                     ['Can it go in the dishwasher?', 'Plates, bowls and mugs, yes. The platter is safer washed by hand because of its size. Everything is microwave safe.'],
                     ['How much is delivery?', '£6.50 in the UK and free over £120. £18 to Europe and £32 to the rest of the world, all tracked.'],
                     ['What if it arrives broken?', 'Send a photograph of the piece and the box within 7 days and I replace it from the same firing if one is left, or refund it in full.'],
-                    ['When is the next firing?', sprintf('Firing %d goes in on %s and the door opens on %s, 10am to 4pm, at Unit 4, Uttoxeter Road, Longton.', SAGGAR_FIRING['next'], SAGGAR_FIRING['next_in'], SAGGAR_FIRING['next_on'])],
+                    ['When is the next firing?', sprintf('Firing %d goes in on %s and the door opens on %s, 10am to 4pm, at Unit 4, Uttoxeter Road, Longton.', saggar_firing()['next'], saggar_firing()['next_in'], saggar_firing()['next_on'])],
                     ['Do you make sets for restaurants?', 'Yes, from twenty pieces of one shape. Write with the shape, the glaze and how many you need.'],
                 ];
                 foreach ($questions as [$q, $a]) : ?>

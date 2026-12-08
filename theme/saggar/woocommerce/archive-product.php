@@ -10,14 +10,14 @@ $current = get_queried_object();
 $current_slug = $current instanceof WP_Term ? $current->slug : '';
 $shop_url = wc_get_page_permalink('shop');
 $categories = get_terms(['taxonomy' => 'product_cat', 'parent' => (int) get_term_by('slug', 'firing-31', 'product_cat')->term_id, 'hide_empty' => true, 'orderby' => 'term_order']);
-$heading = $current instanceof WP_Term && $current_slug !== 'firing-31' ? $current->name . ' from Firing ' . SAGGAR_FIRING['number'] : 'Firing ' . SAGGAR_FIRING['number'] . ', the whole shelf';
+$heading = $current instanceof WP_Term && $current_slug !== 'firing-31' ? $current->name . ' from Firing ' . saggar_firing()['number'] : 'Firing ' . saggar_firing()['number'] . ', the whole shelf';
 ?>
 <main id="main" class="shelf">
     <section class="shelf__head" aria-labelledby="shop-title">
-        <p class="shelf__giant giant" aria-hidden="true"><span>shelf</span><span class="rule rule--giant"></span><span><?php echo (int) SAGGAR_FIRING['number']; ?></span></p>
+        <p class="shelf__giant giant" aria-hidden="true"><span>shelf</span><span class="rule rule--giant"></span><span><?php echo (int) saggar_firing()['number']; ?></span></p>
         <div class="shelf__row">
             <h1 id="shop-title" class="shelf__title"><?php echo esc_html($heading); ?></h1>
-            <p class="shelf__intro">Opened <?php echo esc_html(SAGGAR_FIRING['opened']); ?>. <?php echo (int) saggar_pieces_left(); ?> of <?php echo (int) SAGGAR_FIRING['pieces']; ?> pieces are left; each shape comes in five glazes until that glaze sells out.</p>
+            <p class="shelf__intro">Opened <?php echo esc_html(saggar_firing()['opened']); ?>. <?php echo (int) saggar_pieces_left(); ?> of <?php echo (int) saggar_firing()['pieces']; ?> pieces are left; each shape comes in five glazes until that glaze sells out.</p>
         </div>
     </section>
 

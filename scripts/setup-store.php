@@ -71,7 +71,7 @@ foreach ($glazes as $slug => [$name, $about]) {
     saggar_ensure_term('pa_glaze', $name, $slug, ['description' => $about]);
 }
 
-$parent = saggar_ensure_term('product_cat', 'Firing 31', 'firing-31', ['description' => 'Opened Saturday 6 December 2026. Cone 10, 1,280°C, fourteen hours up and two days to cool.']);
+$parent = saggar_ensure_term('product_cat', 'Firing 31', 'firing-31', ['description' => 'Opened Saturday 5 December 2026. Cone 10, 1,280°C, fourteen hours up and two days to cool.']);
 $categories = [
     'plates'  => saggar_ensure_term('product_cat', 'Plates', 'plates', ['parent' => $parent]),
     'bowls'   => saggar_ensure_term('product_cat', 'Bowls', 'bowls', ['parent' => $parent]),

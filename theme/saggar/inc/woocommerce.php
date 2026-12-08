@@ -68,7 +68,7 @@ add_filter('woocommerce_get_stock_html', function (string $html, WC_Product $pro
     if ($quantity === null) {
         return $html;
     }
-    return sprintf('<p class="stock">%d left from Firing %d</p>', $quantity, SAGGAR_FIRING['number']);
+    return sprintf('<p class="stock">%d left from Firing %d</p>', $quantity, saggar_firing()['number']);
 }, 10, 2);
 
 add_filter('woocommerce_breadcrumb_defaults', fn($defaults) => array_merge($defaults, ['delimiter' => ' / ', 'wrap_before' => '<nav class="crumbs" aria-label="Breadcrumb">', 'wrap_after' => '</nav>']));

@@ -30,12 +30,12 @@ while (have_posts()) :
                     <?php woocommerce_template_single_add_to_cart(); ?>
                 </div>
                 <div class="product__notes" data-rise>
-                    <h2>From Firing <?php echo (int) SAGGAR_FIRING['number']; ?></h2>
+                    <h2>From Firing <?php echo (int) saggar_firing()['number']; ?></h2>
                     <?php echo wp_kses_post(wpautop($product->get_description())); ?>
                     <ul class="product__facts" role="list">
                         <li><span>Clay</span><span>Etruria Marl, foot left raw</span></li>
                         <li><span>Fired</span><span>Cone 10, 1,280°C, reduction</span></li>
-                        <li><span>Firing</span><span><?php echo (int) SAGGAR_FIRING['number']; ?>, opened <?php echo esc_html(SAGGAR_FIRING['opened']); ?></span></li>
+                        <li><span>Firing</span><span><?php echo (int) saggar_firing()['number']; ?>, opened <?php echo esc_html(saggar_firing()['opened']); ?></span></li>
                         <li><span>Delivery</span><span>UK £6.50, free over £120</span></li>
                     </ul>
                     <div class="product__pair">
@@ -75,7 +75,7 @@ while (have_posts()) :
                     }
                     ?>
                     <?php echo $item ? saggar_views_html($item, $glaze) : ''; ?>
-                    <p class="stage__caption" data-live="caption"><?php echo esc_html($product->get_name() . ', ' . strtolower(SAGGAR_GLAZES[$glaze]['name']) . ', Firing ' . SAGGAR_FIRING['number']); ?></p>
+                    <p class="stage__caption" data-live="caption"><?php echo esc_html($product->get_name() . ', ' . strtolower(SAGGAR_GLAZES[$glaze]['name']) . ', Firing ' . saggar_firing()['number']); ?></p>
                 </div>
                 <p class="stage__bar"><span>Each piece differs a little by where it sat in the kiln</span></p>
             </div>

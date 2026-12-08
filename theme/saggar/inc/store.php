@@ -1,13 +1,34 @@
 <?php
 
-const SAGGAR_FIRING = [
+const SAGGAR_FIRING_DATA = [
     'number'  => 31,
     'pieces'  => 140,
-    'opened'  => 'Saturday 6 December 2026',
+    'opened'  => '2026-12-05',
     'next'    => 32,
-    'next_in' => 'Friday 2 January',
-    'next_on' => 'Saturday 3 January',
+    'next_in' => '2027-01-01',
+    'next_on' => '2027-01-02',
 ];
+
+function saggar_day(string $iso, bool $with_year = false): string
+{
+    $zone = new DateTimeZone('Europe/London');
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $iso, $zone);
+    if (!$date) {
+        return $iso;
+    }
+    return wp_date($with_year ? 'l j F Y' : 'l j F', $date->setTime(12, 0)->getTimestamp(), $zone);
+}
+
+function saggar_firing(): array
+{
+    $data = SAGGAR_FIRING_DATA;
+    return array_merge($data, [
+        'opened_iso'  => $data['opened'],
+        'opened'      => saggar_day($data['opened'], true),
+        'next_in'     => saggar_day($data['next_in']),
+        'next_on'     => saggar_day($data['next_on']),
+    ]);
+}
 
 const SAGGAR_STUDIO = [
     'street'   => 'Unit 4, Uttoxeter Road',

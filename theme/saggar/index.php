@@ -11,7 +11,7 @@ get_header();
                     <?php the_excerpt(); ?>
                 <?php endwhile; ?>
             <?php else : ?>
-                <p>That page does not exist. <a class="textlink" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">See what is left from Firing <?php echo (int) SAGGAR_FIRING['number']; ?></a></p>
+                <p>That page does not exist. <a class="textlink" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">See what is left from Firing <?php echo (int) saggar_firing()['number']; ?></a></p>
             <?php endif; ?>
         </div>
     </article>
