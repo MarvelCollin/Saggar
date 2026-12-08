@@ -28,8 +28,24 @@
         img.addEventListener("load", () => img.classList.remove("is-swapping"), { once: true });
       }, 180);
     }
-    img.alt = img.alt === "" ? "" : `Drawing of the ${name} in ${lower(data.glazes[state.glaze].name)}`;
+    if (img.alt === "") return;
+    const colour = lower(data.glazes[state.glaze].name);
+    const view = img.dataset.liveImg;
+    img.alt = view === "top" ? `The ${name} in ${colour}, seen from above` : view === "detail" ? `Close up of the ${colour} glaze on the ${name}` : `The ${name} in ${colour}`;
   }
+
+  document.querySelectorAll("[data-gallery]").forEach((gallery) => {
+    const main = gallery.querySelector("img.stage__photo");
+    const picks = gallery.querySelectorAll(".views__pick");
+    picks.forEach((pick) => {
+      pick.addEventListener("click", () => {
+        picks.forEach((other) => other.setAttribute("aria-pressed", String(other === pick)));
+        if (!main || main.dataset.liveImg === pick.dataset.view) return;
+        main.dataset.liveImg = pick.dataset.view;
+        swapImage(main);
+      });
+    });
+  });
 
   function paint(glaze) {
     if (!data || !data.glazes[glaze]) return;

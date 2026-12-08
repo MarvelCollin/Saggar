@@ -21,7 +21,7 @@ while (have_posts()) :
                     <p class="product__short"><?php echo esc_html(wp_strip_all_tags($product->get_short_description())); ?></p>
                 </div>
                 <?php if ($item) : ?>
-                    <div class="pick__plate"><?php echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo']); ?></div>
+                    <div class="pick__plate" data-gallery><?php echo saggar_product_image($item, $glaze, 'large', ['class' => 'stage__photo', 'eager' => true]); ?><?php echo saggar_views_html($item, $glaze); ?></div>
                 <?php endif; ?>
                 <div class="product__buy" data-rise>
                     <?php woocommerce_template_single_add_to_cart(); ?>
@@ -62,7 +62,7 @@ while (have_posts()) :
             </article>
         </div>
         <div class="split__stage">
-            <div class="stage" data-stage data-glaze="<?php echo esc_attr($glaze); ?>">
+            <div class="stage" data-stage data-gallery data-glaze="<?php echo esc_attr($glaze); ?>">
                 <div class="stage__layer stage__layer--pot is-on" data-layer="pot">
                     <?php
                     if ($item) {
@@ -71,6 +71,7 @@ while (have_posts()) :
                         echo woocommerce_get_product_thumbnail('large');
                     }
                     ?>
+                    <?php echo $item ? saggar_views_html($item, $glaze) : ''; ?>
                     <p class="stage__caption" data-live="caption"><?php echo esc_html($product->get_name() . ', ' . strtolower(SAGGAR_GLAZES[$glaze]['name']) . ', Firing ' . SAGGAR_FIRING['number']); ?></p>
                 </div>
                 <p class="stage__bar"><span>Each piece differs a little by where it sat in the kiln</span></p>

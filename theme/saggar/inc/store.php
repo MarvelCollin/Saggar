@@ -73,6 +73,20 @@ function saggar_product_entry(WC_Product_Variable $product): array
 
     uksort($sizes, fn($a, $b) => (int) $a <=> (int) $b);
 
+    $views = get_post_meta($product->get_id(), '_saggar_views', true);
+    if (is_array($views)) {
+        foreach ($views as $glaze => $ids) {
+            foreach (SAGGAR_VIEWS as $view => $label) {
+                if (empty($ids[$view])) {
+                    continue;
+                }
+                $key = $view === 'hero' ? 'large' : $view;
+                $images[$glaze][$key] = (string) wp_get_attachment_image_url($ids[$view], 'woocommerce_single');
+                $images[$glaze][$view === 'hero' ? 'thumb' : "{$view}_thumb"] = (string) wp_get_attachment_image_url($ids[$view], 'woocommerce_gallery_thumbnail');
+            }
+        }
+    }
+
     return [
         'id'     => $product->get_id(),
         'slug'   => $product->get_slug(),
@@ -85,6 +99,48 @@ function saggar_product_entry(WC_Product_Variable $product): array
         'from'   => (float) $from,
         'left'   => $left,
     ];
+}
+
+const SAGGAR_VIEWS = [
+    'hero'   => 'Whole piece',
+    'top'    => 'From above',
+    'detail' => 'Glaze close up',
+];
+
+function saggar_view_alt(array $item, string $glaze, string $view): string
+{
+    $name = strtolower($item['name']);
+    $colour = strtolower(SAGGAR_GLAZES[$glaze]['name']);
+    return match ($view) {
+        'top'    => sprintf('The %s in %s, seen from above', $name, $colour),
+        'detail' => sprintf('Close up of the %s glaze on the %s', $colour, $name),
+        default  => sprintf('The %s in %s', $name, $colour),
+    };
+}
+
+function saggar_views_html(array $item, string $glaze): string
+{
+    if (empty($item['images'][$glaze]['top'])) {
+        return '';
+    }
+    $buttons = '';
+    foreach (SAGGAR_VIEWS as $view => $label) {
+        $key = $view === 'hero' ? 'large' : $view;
+        $thumb = $view === 'hero' ? 'thumb' : "{$view}_thumb";
+        if (empty($item['images'][$glaze][$key])) {
+            continue;
+        }
+        $buttons .= sprintf(
+            "<button type='button' class='views__pick' data-view='%s' aria-pressed='%s'><img src='%s' width='100' height='100' alt='' loading='lazy' decoding='async' data-live-img='%s' data-slug='%s'><span class='screen-reader-text'>%s</span></button>",
+            esc_attr($key),
+            $view === 'hero' ? 'true' : 'false',
+            esc_url($item['images'][$glaze][$thumb]),
+            esc_attr($thumb),
+            esc_attr($item['slug']),
+            esc_html($label)
+        );
+    }
+    return "<div class='views' role='group' aria-label='Photographs of this piece'>{$buttons}</div>";
 }
 
 function saggar_pieces_left(): int
@@ -158,15 +214,16 @@ function saggar_product_image(array $item, string $glaze, string $size, array $a
     if ($src === '') {
         return saggar_draw($item['slug'], $glaze, ['class' => 'pot--live']);
     }
-    $dimension = $size === 'thumb' ? 100 : 800;
+    $dimension = str_ends_with($size, 'thumb') ? 100 : 800;
     return sprintf(
-        "<img class='%s' src='%s' width='%d' height='%d' alt='%s' loading='%s' decoding='async' data-live-img='%s' data-slug='%s'>",
+        "<img class='%s' src='%s' width='%d' height='%d' alt='%s' loading='%s' decoding='async'%s data-live-img='%s' data-slug='%s'>",
         esc_attr($args['class'] ?? ''),
         esc_url($src),
         $dimension,
         $dimension,
-        esc_attr($args['alt'] ?? sprintf('Drawing of the %s in %s', strtolower($item['name']), strtolower(SAGGAR_GLAZES[$glaze]['name']))),
+        esc_attr($args['alt'] ?? saggar_view_alt($item, $glaze, $size === 'top' || $size === 'detail' ? $size : 'hero')),
         ($args['eager'] ?? false) ? 'eager' : 'lazy',
+        ($args['eager'] ?? false) ? " fetchpriority='high'" : '',
         esc_attr($size),
         esc_attr($item['slug'])
     );

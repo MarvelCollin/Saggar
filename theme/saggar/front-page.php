@@ -151,7 +151,7 @@ $tiles_for = [
                 $stock = array_sum(array_column($rows, 'stock')); ?>
                 <li class="card" data-product="<?php echo esc_attr($slug); ?>">
                     <a class="card__link" href="<?php echo esc_url(add_query_arg('attribute_pa_glaze', $glaze, $item['url'])); ?>">
-                        <span class="card__field"><?php echo saggar_draw($slug, $glaze, ['class' => 'pot--live', 'label' => sprintf('Drawing of the %s in %s', strtolower($item['name']), strtolower(SAGGAR_GLAZES[$glaze]['name']))]); ?></span>
+                        <span class="card__field card__field--photo"><?php echo saggar_product_image($item, $glaze, 'large'); ?></span>
                         <span class="card__line"><span class="card__name"><?php echo esc_html($item['name']); ?></span><span class="card__price">/ <?php echo esc_html(saggar_money($item['from'])); ?></span></span>
                         <span class="card__note" data-live="note"><?php echo esc_html(implode(' or ', $item['sizes'])); ?> · <?php echo $stock > 0 ? (int) $stock . ' left in ' . esc_html(strtolower(SAGGAR_GLAZES[$glaze]['name'])) : 'sold out in ' . esc_html(strtolower(SAGGAR_GLAZES[$glaze]['name'])); ?></span>
                     </a>
